@@ -16,7 +16,7 @@ export function FusionSection() {
         <p className="by">Also by Danielle</p>
         <h2 className="fusion-h">Fusion Mixology Cart</h2>
         <p className="ltext">
-          Her mobile cocktail cart, for parties outside in spring and summer.
+          Her mobile cocktail cart.
         </p>
         <div className="links">
           <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">

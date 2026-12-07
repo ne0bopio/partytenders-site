@@ -9,7 +9,12 @@ import {
   QUOTE_NEED_EVENT,
   type QuoteRequest,
 } from "@/lib/quote";
-import { PARTY_TYPES, PHONE_DISPLAY, SERVICES } from "@/lib/site";
+import { PARTY_TYPES, PHONE_DISPLAY, PHONE_E164, SERVICES } from "@/lib/site";
+
+/** Visible chip copy. The value stored and emailed stays the service enum. */
+function serviceLabel(value: string) {
+  return value === "Servers" ? "Wait staff" : value;
+}
 
 type Draft = {
   message: string;
@@ -139,7 +144,7 @@ export function QuoteForm() {
                 setServices((current) => toggleValue(current, option, false))
               }
             >
-              {option}
+              {serviceLabel(option)}
             </button>
           ))}
         </div>
@@ -172,8 +177,8 @@ export function QuoteForm() {
         Company
         <input name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
       </label>
-      <button className="send" type="submit" disabled={saving}>
-        {saving ? "Sending…" : "Send this request"}
+      <button className="send btn btn-primary" type="submit" disabled={saving}>
+        {saving ? "Sending…" : "Send the request"}
       </button>
       {draft && outcome ? (
         <div className="q-done" role="status">
@@ -202,8 +207,7 @@ export function QuoteForm() {
         </div>
       ) : null}
       <p className="q-note">
-        Sending saves the request for Danielle. You can also text it to her, or
-        copy it.
+        Or <a href={`sms:${PHONE_E164}`}>text Danielle directly</a>.
       </p>
     </form>
   );

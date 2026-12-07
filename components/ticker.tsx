@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 const WORDS = [
   "Bartenders",
-  "Servers",
+  "Wait staff",
   "Grill cooks",
   "Catering",
   "Rentals",

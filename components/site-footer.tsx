@@ -8,9 +8,9 @@ import {
 export function SiteFooter() {
   return (
     <footer className="foot w-night" data-world="night">
-      <p className="foot-mark">PartyTenders</p>
+      <p className="foot-mark">PartyTenders LLC</p>
+      <p>New Jersey · New York · South Florida</p>
       <p>
-        Jersey City, NJ and South Florida ·{" "}
         <a href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>
       </p>
       <p>
