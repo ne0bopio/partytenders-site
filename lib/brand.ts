@@ -22,6 +22,3 @@ export const BRAND_MARK_ON_DARK = "/brand/logo-mark-light.svg";
 
 /** Width ÷ height of `public/brand/logo-full-light.svg` (761.75 × 224). */
 export const BRAND_LOGO_ASPECT = 761.75 / 224;
-
-/** Square render of the hero glass, transparent around the silhouette. */
-export const BRAND_POSTER_WEBP = "/brand/hero-poster.webp";

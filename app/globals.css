@@ -115,30 +115,18 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .hero-logo{ object-fit:contain }
 .hero-stage{
   position:relative; z-index:1; justify-self:center; align-self:center;
-  width:min(92vw, 52svh, 520px); aspect-ratio:1; height:auto;
+  width:min(92vw, 420px); aspect-ratio:4 / 5; height:auto;
   pointer-events:none; touch-action:pan-y; user-select:none;
 }
-.hero-stage[data-view="live"]{ pointer-events:auto; cursor:grab }
-.hero-stage[data-view="live"],
-.hero-stage[data-view="live"] .hero-canvas,
-.hero-stage[data-view="live"] canvas{ touch-action:pan-y }
-.hero-stage[data-view="live"].is-dragging{ cursor:grabbing }
-.hero-poster,.hero-canvas{ position:absolute; inset:0 }
-.hero-poster{
-  width:100%; height:100%; object-fit:contain; object-position:center; z-index:0;
-  opacity:1; pointer-events:none; user-select:none; -webkit-user-drag:none;
+.hero-stage.is-live{ pointer-events:auto; cursor:grab; touch-action:pan-y }
+.hero-stage.is-live.is-dragging{ cursor:grabbing }
+.hero-photo{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center 60%;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 58%, #000 36%, transparent 74%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 58%, #000 36%, transparent 74%);
 }
-.hero-canvas{
-  z-index:1; opacity:0; pointer-events:none;
-}
-.hero-stage[data-view="live"] .hero-poster{ opacity:0 }
-.hero-stage[data-view="live"] .hero-canvas{
-  opacity:calc(1 - var(--hero-out, 0) * .45); pointer-events:auto;
-}
-@media (prefers-reduced-motion:no-preference){
-  .hero-poster,.hero-canvas{ transition:opacity .7s ease }
-}
-.hero-canvas canvas{ display:block; width:100% !important; height:100% !important; background:transparent; touch-action:pan-y }
 .hero-actions{ position:relative; z-index:5; display:grid; justify-items:center; gap:12px; width:min(680px, 92vw) }
 .hero-creds{
   list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 0; margin:0; padding:0;
@@ -156,7 +144,10 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 @media (min-width:860px){
   .hero{ padding:96px 40px 32px; gap:2px }
   .lk-top{ margin-bottom:12px; font-size:1.2rem }
-  .hero-stage{ width:min(46vw, 50svh, 560px) }
+  .hero-stage{
+    height:100%; width:auto; max-width:min(520px, 46vw); max-height:100%;
+    aspect-ratio:4 / 5; margin:0;
+  }
   .hero-actions{ gap:14px }
 }
 @media (max-height:560px) and (orientation:landscape){
@@ -173,9 +164,6 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   .hero .lockup, .hero .lockup *, .hero .hero-actions, .hero .hero-actions *{
     animation:none !important; opacity:1 !important; transform:none !important; clip-path:none !important;
   }
-  .hero-poster{ opacity:1 !important }
-  .hero-canvas{ opacity:0 !important }
-  .hero-poster, .hero-canvas{ transition:none }
   .hero::before{ display:none }
 }
 
