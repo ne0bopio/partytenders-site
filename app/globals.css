@@ -89,8 +89,8 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   padding:88px 18px 28px;
   background:
     radial-gradient(ellipse 42% 34% at 22% 28%, rgba(212,174,105,.16), transparent 70%),
-    radial-gradient(ellipse 36% 42% at 78% 70%, rgba(23,97,94,.16), transparent 72%),
-    radial-gradient(ellipse 40% 46% at 70% 58%, rgba(74,12,28,.45), transparent 72%),
+    radial-gradient(ellipse 34% 40% at 78% 72%, rgba(240,162,74,.12), transparent 72%),
+    radial-gradient(ellipse 46% 42% at 50% 64%, rgba(62,32,18,.28), transparent 74%),
     #150B0E;
 }
 .hero::before,.hero::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:4 }
@@ -114,44 +114,30 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 }
 .hero-logo{ object-fit:contain }
 .hero-stage{
-  position:relative; z-index:1; width:min(1040px, 100%); height:100%; min-height:280px;
+  position:relative; z-index:1; justify-self:center; align-self:center;
+  width:min(92vw, 52svh, 520px); aspect-ratio:1; height:auto;
   pointer-events:none; touch-action:pan-y; user-select:none;
 }
-.hero-stage[data-view="live"]{ pointer-events:auto }
+.hero-stage[data-view="live"]{ pointer-events:auto; cursor:grab }
 .hero-stage[data-view="live"],
 .hero-stage[data-view="live"] .hero-canvas,
 .hero-stage[data-view="live"] canvas{ touch-action:pan-y }
-.hero-stage[data-view="live"]{ cursor:grab }
 .hero-stage[data-view="live"].is-dragging{ cursor:grabbing }
 .hero-poster,.hero-canvas{ position:absolute; inset:0 }
 .hero-poster{
-  object-fit:contain; object-position:center 62%; z-index:0; opacity:0; pointer-events:none;
+  width:100%; height:100%; object-fit:contain; object-position:center; z-index:0;
+  opacity:1; pointer-events:none; user-select:none; -webkit-user-drag:none;
 }
-.hero-stage[data-view="poster"] .hero-poster{ opacity:1 }
 .hero-canvas{
-  z-index:1; opacity:0; transition:opacity 1.15s ease; pointer-events:none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
+  z-index:1; opacity:0; pointer-events:none;
 }
-.hero-stage[data-view="live"] .hero-canvas{ pointer-events:auto }
-.hero-canvas.is-ready{ opacity:calc(1 - var(--hero-out, 0) * .45) }
-.hero-skip{
-  position:absolute; right:16px; bottom:14px; z-index:6; pointer-events:auto;
-  font:600 .78rem var(--fb); letter-spacing:.12em; text-transform:uppercase;
-  color:var(--cream); background:rgba(21,11,14,.45); border:1px solid rgba(212,174,105,.7);
-  border-radius:99px; min-height:36px; padding:8px 14px; cursor:pointer;
+.hero-stage[data-view="live"] .hero-poster{ opacity:0 }
+.hero-stage[data-view="live"] .hero-canvas{
+  opacity:calc(1 - var(--hero-out, 0) * .45); pointer-events:auto;
 }
 @media (prefers-reduced-motion:no-preference){
-  .lk-top{ animation:hero-rise .62s cubic-bezier(.16,.84,.24,1) both }
-  .hero-logo-heading{ animation:hero-rise .8s .06s cubic-bezier(.16,.84,.24,1) both }
-  .hero-actions{ animation:hero-rise .72s .14s cubic-bezier(.16,.84,.24,1) both }
-  .hero-skip{ animation:hide-skip .2s linear 1.9s forwards }
+  .hero-poster,.hero-canvas{ transition:opacity .7s ease }
 }
-@keyframes hero-rise{
-  from{ opacity:0; transform:translateY(8px) }
-  to{ opacity:1; transform:none }
-}
-@keyframes hide-skip{ to{ opacity:0; visibility:hidden; pointer-events:none } }
 .hero-canvas canvas{ display:block; width:100% !important; height:100% !important; background:transparent; touch-action:pan-y }
 .hero-actions{ position:relative; z-index:5; display:grid; justify-items:center; gap:12px; width:min(680px, 92vw) }
 .hero-creds{
@@ -170,7 +156,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 @media (min-width:860px){
   .hero{ padding:96px 40px 32px; gap:2px }
   .lk-top{ margin-bottom:12px; font-size:1.2rem }
-  .hero-stage{ min-height:440px }
+  .hero-stage{ width:min(46vw, 50svh, 560px) }
   .hero-actions{ gap:14px }
 }
 @media (max-height:560px) and (orientation:landscape){
@@ -188,6 +174,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
     animation:none !important; opacity:1 !important; transform:none !important; clip-path:none !important;
   }
   .hero-poster{ opacity:1 !important }
+  .hero-canvas{ opacity:0 !important }
   .hero-poster, .hero-canvas{ transition:none }
   .hero::before{ display:none }
 }

@@ -3,28 +3,30 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   Component,
 } from "react";
-import { BRAND_POSTER } from "@/lib/brand";
+import { BRAND_POSTER_WEBP } from "@/lib/brand";
 import {
   classifyDrag,
   heroMotion,
-  prefersReducedMotion,
-  canUseWebGL,
+  HERO_YAW,
+  inspectWebGL,
+  MOUNT_BUDGET_MS,
+  readHeroSignals,
+  shouldMountHero3D,
   YAW_PER_PX,
   type DragAxis,
 } from "@/lib/hero-runtime";
 
-const HeroCanvas = dynamic(
-  () => import("@/components/hero-canvas").then((mod) => mod.HeroCanvas),
-  { ssr: false },
-);
+const HeroCanvas = dynamic(() => import("@/components/hero-canvas").then((mod) => mod.HeroCanvas), {
+  ssr: false,
+});
 
 type GuardProps = { children: ReactNode; onError: () => void };
 type GuardState = { failed: boolean };
@@ -46,17 +48,6 @@ class HeroGuard extends Component<GuardProps, GuardState> {
   }
 }
 
-function subscribeMotion(onChange: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-function motionMode(): "live" | "static" {
-  if (prefersReducedMotion() || !canUseWebGL()) return "static";
-  return "live";
-}
-
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -71,25 +62,59 @@ type Gesture = {
   lastT: number;
 };
 
+type Mode = "loading" | "live" | "poster";
+
 export function HeroStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [mode, setMode] = useState<Mode>("loading");
   const [ready, setReady] = useState(false);
+  const [force, setForce] = useState(false);
   const [active, setActive] = useState(true);
-  const [skipped, setSkipped] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const mode = useSyncExternalStore(subscribeMotion, motionMode, () => "pending" as const);
-  const live = mode === "live" && !failed;
-  const view = live ? "live" : mode === "pending" ? "pending" : "poster";
+  const live = mode === "live";
+  const view = live && ready ? "live" : mode === "poster" ? "poster" : "loading";
+  const present = useCallback(() => setReady(true), []);
+  const abandon = useCallback(() => {
+    setReady(false);
+    setMode("poster");
+  }, []);
+
+  useEffect(() => {
+    let cancel = false;
+    const arm = () => {
+      if (cancel) return;
+      const gl = inspectWebGL();
+      const signals = readHeroSignals(gl);
+      setForce(signals.forced === "live");
+      setMode(shouldMountHero3D(signals) ? "live" : "poster");
+    };
+    const idle = window.requestIdleCallback?.(arm, { timeout: 280 });
+    const timer = idle === undefined ? window.setTimeout(arm, 160) : undefined;
+    return () => {
+      cancel = true;
+      if (idle !== undefined) window.cancelIdleCallback?.(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!live) return;
-    heroMotion.skipIntro = false;
-    heroMotion.intro = 0;
-    heroMotion.introStarted = 0;
+    heroMotion.presented = false;
+    heroMotion.yaw = HERO_YAW;
+    heroMotion.spinVelocity = 0;
     heroMotion.dragging = false;
-  }, [live]);
+    const reveal = window.setTimeout(() => {
+      if (ready) heroMotion.presented = true;
+    }, 760);
+    return () => window.clearTimeout(reveal);
+  }, [live, ready]);
+
+  useEffect(() => {
+    if (!live || ready || force) return;
+    const timer = window.setTimeout(() => abandon(), MOUNT_BUDGET_MS);
+    return () => window.clearTimeout(timer);
+  }, [abandon, force, live, ready]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -163,7 +188,7 @@ export function HeroStage() {
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!live) return;
+    if (!live || !ready) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest("button, a")) return;
@@ -221,6 +246,7 @@ export function HeroStage() {
     <div
       className={stageClass}
       data-view={view}
+      data-hero={view}
       ref={stageRef}
       aria-hidden="true"
       onPointerDown={onPointerDown}
@@ -230,50 +256,19 @@ export function HeroStage() {
       onLostPointerCapture={(event) => releaseGesture(event.pointerId)}
     >
       <Image
-        src={BRAND_POSTER}
+        src={BRAND_POSTER_WEBP}
         alt=""
         fill
-        priority
+        preload
         unoptimized
-        sizes="(min-width: 860px) 70vw, 100vw"
+        sizes="(min-width: 860px) 560px, 92vw"
+        draggable={false}
         className="hero-poster"
-        style={{ opacity: view === "poster" ? 1 : 0 }}
       />
-      {live && !skipped ? (
-        <button
-          type="button"
-          className="hero-skip"
-          onClick={() => {
-            heroMotion.skipIntro = true;
-            heroMotion.intro = 1;
-            setSkipped(true);
-          }}
-        >
-          Skip intro
-        </button>
-      ) : null}
       {live ? (
-        <HeroGuard
-          onError={() => {
-            setReady(false);
-            setFailed(true);
-          }}
-        >
-          <div className={ready ? "hero-canvas is-ready" : "hero-canvas"}>
-            <HeroCanvas
-              active={active}
-              onReady={() => {
-                if (!heroMotion.skipIntro) {
-                  heroMotion.intro = 0;
-                  heroMotion.introStarted = performance.now();
-                }
-                setReady(true);
-              }}
-              onLost={() => {
-                setReady(false);
-                setFailed(true);
-              }}
-            />
+        <HeroGuard onError={abandon}>
+          <div className="hero-canvas">
+            <HeroCanvas active={active} force={force} onReady={present} onLost={abandon} />
           </div>
         </HeroGuard>
       ) : null}

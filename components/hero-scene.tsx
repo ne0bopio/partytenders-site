@@ -3,194 +3,192 @@
 /* The render loop mutates three.js objects in place. */
 /* eslint-disable react-hooks/immutability */
 
-import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
-  Color,
-  FrontSide,
+  DoubleSide,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
-  Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
-  PointsMaterial,
   Scene,
-  ShaderMaterial,
-  SphereGeometry,
   Vector2,
   Vector3,
   type Group,
-  type InstancedMesh,
 } from "three";
-import { AUTO_SPIN, heroMotion, INTRO_MS, type HeroQuality } from "@/lib/hero-runtime";
+import {
+  AUTO_SPIN,
+  heroMotion,
+  PRESENT_BUDGET_MS,
+  presentationIsSmooth,
+  WARMUP_DISCARD,
+  WARMUP_KEEP,
+  type HeroQuality,
+} from "@/lib/hero-runtime";
 
+const NIGHT = "#150B0E";
 const CREAM = "#F2E7D6";
 const BRASS = "#D4AE69";
-const WINE = "#B91C3A";
+const AMBER = "#F0A24A";
+const BEAN = "#4A2A18";
+const CREASE = "#24140C";
 
-const BOWL_BOTTOM = 1.02;
-const RIM_Y = 1.92;
-const RIM_R = 1.05;
-const LIQUID_Y = 1.74;
-
-const CAUSTIC_VERT = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const CAUSTIC_FRAG = `
-  uniform float uTime;
-  uniform vec3 uColorA;
-  uniform vec3 uColorB;
-  uniform float uIntensity;
-  varying vec2 vUv;
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    float mask = smoothstep(1.0, 0.12, r);
-    float t = uTime * 0.18;
-    float n = sin(p.x * 6.0 + sin(p.y * 4.8 + t));
-    n += sin(p.y * 5.4 - sin(p.x * 4.2 - t * 0.7));
-    n *= 0.5;
-    float band = smoothstep(0.2, 0.92, n * 0.5 + 0.5);
-    vec3 col = mix(uColorA, uColorB, band);
-    gl_FragColor = vec4(col, band * mask * uIntensity);
-  }
-`;
+const BOWL_BOTTOM = 0.86;
+const RIM_Y = 1.94;
+const RIM_R = 1.14;
+const LIQUID_TOP = 1.66;
+const CREMA_Y = 1.69;
 
 function bowlRadius(t: number): number {
-  const curve = Math.pow(MathUtils.clamp(t, 0, 1), 0.86);
-  return 0.04 + (RIM_R - 0.04) * curve;
+  const curve = Math.pow(MathUtils.clamp(t, 0, 1), 0.97);
+  return 0.05 + (RIM_R - 0.05) * curve;
 }
 
 function outerRadius(y: number): number {
-  const t = (y - BOWL_BOTTOM) / (RIM_Y - BOWL_BOTTOM);
-  return bowlRadius(t);
+  if (y <= BOWL_BOTTOM) return 0.05;
+  return bowlRadius((y - BOWL_BOTTOM) / (RIM_Y - BOWL_BOTTOM));
 }
 
-/** Thin crystal shell: solid foot and stem, hollow bowl. */
+/** Thin martini shell: a surface, so the night background shows through the crystal. */
 function buildGlassPoints(): Vector2[] {
   const pts: Vector2[] = [];
   const push = (x: number, y: number) => pts.push(new Vector2(Math.max(x, 0.001), y));
-  const steps = 32;
-  const wall = 0.03;
+  const steps = 20;
 
-  push(0.001, 0);
-  push(0.4, 0);
-  push(0.43, 0.012);
-  push(0.33, 0.03);
-  push(0.08, 0.055);
-  push(0.028, 0.2);
-  push(0.022, 0.74);
-  push(0.03, 0.98);
-  push(0.055, BOWL_BOTTOM);
+  push(0.03, 0.03);
+  push(0.024, 0.12);
+  push(0.026, 0.7);
+  push(0.04, BOWL_BOTTOM);
 
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;
     push(bowlRadius(t), BOWL_BOTTOM + (RIM_Y - BOWL_BOTTOM) * t);
   }
-  push(RIM_R - 0.01, RIM_Y + 0.006);
-  push(Math.max(0.08, bowlRadius(1) - wall), RIM_Y - 0.012);
-  for (let i = steps; i >= 0; i -= 1) {
-    const t = i / steps;
-    const y = BOWL_BOTTOM + (RIM_Y - BOWL_BOTTOM) * t;
-    push(Math.max(0.03, bowlRadius(t) - wall), y - 0.012);
-  }
-  push(0.04, BOWL_BOTTOM + 0.06);
-  push(0.001, BOWL_BOTTOM + 0.08);
+  push(RIM_R + 0.008, RIM_Y + 0.008);
   return pts;
 }
 
 function buildLiquidPoints(): Vector2[] {
   const pts: Vector2[] = [];
   const push = (x: number, y: number) => pts.push(new Vector2(Math.max(x, 0.001), y));
-  const y0 = BOWL_BOTTOM + 0.07;
-  const steps = 24;
+  const y0 = BOWL_BOTTOM + 0.06;
+  const steps = 16;
   push(0.001, y0);
   for (let i = 1; i <= steps; i += 1) {
     const t = i / steps;
-    const y = y0 + (LIQUID_Y - y0) * t;
-    const radius = Math.max(0.02, outerRadius(y) - 0.055);
-    push(radius, y);
+    const y = y0 + (LIQUID_TOP - y0) * t;
+    push(Math.max(0.02, outerRadius(y) - 0.055), y);
   }
-  const lip = Math.max(0.08, outerRadius(LIQUID_Y) - 0.055);
-  push(lip * 0.62, LIQUID_Y + 0.014);
-  push(0.001, LIQUID_Y - 0.01);
+  const lip = Math.max(0.08, outerRadius(LIQUID_TOP) - 0.055);
+  push(lip * 0.55, LIQUID_TOP + 0.01);
+  push(0.001, LIQUID_TOP - 0.008);
   return pts;
 }
 
-type Drop = {
-  position: [number, number, number];
-  scale: [number, number, number];
-};
-
-function makeDroplets(count: number): Drop[] {
-  return Array.from({ length: count }, (_, index) => {
-    const along = 0.28 + ((index * 0.17) % 0.55);
-    const y = BOWL_BOTTOM + along * (RIM_Y - BOWL_BOTTOM - 0.12);
-    const radius = outerRadius(y) + 0.012;
-    const angle = index * 2.399963;
-    const width = 0.011 + (index % 3) * 0.0035;
-    return {
-      position: [Math.cos(angle) * radius, y, Math.sin(angle) * radius] as [number, number, number],
-      scale: (index % 5 === 0 ? [width * 0.65, width * 2.1, width * 0.65] : [width, width, width]) as [
-        number,
-        number,
-        number,
-      ],
-    };
-  });
+function mulberry32(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-type BubbleSeed = {
-  angle: number;
-  radius: number;
-  speed: number;
-  offset: number;
-  size: number;
-};
+function paintCrema(ctx: CanvasRenderingContext2D, size: number) {
+  const rand = mulberry32(0x5eed);
+  const wash = ctx.createRadialGradient(size * 0.48, size * 0.42, size * 0.02, size * 0.5, size * 0.5, size * 0.52);
+  wash.addColorStop(0, "#E6CFA6");
+  wash.addColorStop(0.58, "#D2B48A");
+  wash.addColorStop(1, "#C4A574");
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, size, size);
 
-function makeBubbles(count: number): BubbleSeed[] {
-  return Array.from({ length: count }, (_, index) => ({
-    angle: (index / count) * Math.PI * 2 + index * 0.37,
-    radius: 0.16 + ((index * 13) % 10) / 26,
-    speed: 0.045 + (index % 4) * 0.014,
-    offset: index * 0.37,
-    size: 0.012 + (index % 3) * 0.006,
-  }));
+  for (let i = 0; i < 2400; i += 1) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const radius = 0.3 + rand() * 1.35;
+    const light = rand() > 0.42;
+    const alpha = 0.16 + rand() * 0.38;
+    ctx.fillStyle = light ? `rgba(255,236,206,${alpha})` : `rgba(110,68,32,${alpha * 0.55})`;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = 0; i < 70; i += 1) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const radius = 2.2 + rand() * 4.5;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255,246,230,${0.25 + rand() * 0.35})`;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - radius * 0.25, y - radius * 0.28, radius * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,250,240,0.55)";
+    ctx.fill();
+  }
 }
+
+function paintShadow(ctx: CanvasRenderingContext2D, size: number) {
+  const gradient = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.5);
+  gradient.addColorStop(0, "rgba(0,0,0,0.55)");
+  gradient.addColorStop(0.45, "rgba(0,0,0,0.22)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+}
+
+function useCanvasTexture(paint: (ctx: CanvasRenderingContext2D, size: number) => void, size: number): CanvasTexture | null {
+  const texture = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    paint(ctx, size);
+    const next = new CanvasTexture(canvas);
+    next.needsUpdate = true;
+    return next;
+  }, [paint, size]);
+
+  useEffect(() => () => texture?.dispose(), [texture]);
+  return texture;
+}
+
+const BEANS: Array<{ position: [number, number, number]; rotation: [number, number, number]; scale: number }> = [
+  { position: [0.0, 0.038, 0.17], rotation: [0.85, 0.35, 0.45], scale: 0.78 },
+  { position: [-0.18, 0.036, -0.07], rotation: [0.7, 1.35, -0.25], scale: 0.74 },
+  { position: [0.18, 0.037, -0.06], rotation: [0.8, -0.7, 0.2], scale: 0.7 },
+];
 
 function StudioEnvironment() {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const studio = new Scene();
     const panels: Mesh[] = [];
     const add = (width: number, height: number, color: string, x: number, y: number, z: number) => {
       const panel = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ color }));
       panel.position.set(x, y, z);
-      panel.lookAt(0, 1.1, 0);
+      panel.lookAt(0, 1.15, 0);
       studio.add(panel);
       panels.push(panel);
     };
-    add(5.2, 2.4, "#f3e2b4", -3.4, 4.6, 2.4);
-    add(2.4, 3.4, "#fff6ea", 3.6, 2.5, -2.6);
-    add(3.2, 1.6, "#6e2436", 0.2, 0.4, 3.4);
-    add(9, 4, "#10080b", 0, 2.4, -4.5);
-    const envMap = pmrem.fromScene(studio, 0).texture;
+    add(1.8, 1.1, CREAM, -1.8, 5.4, 1.2);
+    add(1.4, 2.4, AMBER, 3.2, 3.6, -0.6);
+    add(1.2, 1.4, BRASS, -2.6, 2.4, -1.4);
+    add(8, 5, NIGHT, 0, 2.2, -4.4);
+    const envMap = pmrem.fromScene(studio, 0.04).texture;
     scene.environment = envMap;
     scene.environmentIntensity = 1;
 
@@ -209,356 +207,83 @@ function StudioEnvironment() {
   return null;
 }
 
-function paintFeather(ctx: CanvasRenderingContext2D, size: number) {
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, size * 0.02, size / 2, size / 2, size * 0.5);
-  gradient.addColorStop(0, "#ffffff");
-  gradient.addColorStop(0.42, "#8a8a8a");
-  gradient.addColorStop(0.78, "#1a1a1a");
-  gradient.addColorStop(1, "#000000");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-}
-
-function paintSprite(ctx: CanvasRenderingContext2D, size: number) {
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.48);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.35, "rgba(255,255,255,0.55)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-}
-
-const MAP_PAINT: Record<"feather" | "sprite", (ctx: CanvasRenderingContext2D, size: number) => void> = {
-  feather: paintFeather,
-  sprite: paintSprite,
-};
-
-function useCanvasMap(kind: keyof typeof MAP_PAINT): CanvasTexture | null {
-  const map = useMemo(() => {
-    if (typeof document === "undefined") return null;
-    const size = 256;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-    MAP_PAINT[kind](ctx, size);
-    const texture = new CanvasTexture(canvas);
-    texture.needsUpdate = true;
-    return texture;
-  }, [kind]);
-
-  useLayoutEffect(() => () => map?.dispose(), [map]);
-  return map;
-}
-
-function easeOut(t: number): number {
-  const clamped = MathUtils.clamp(t, 0, 1);
-  return 1 - (1 - clamped) ** 3;
-}
-
-function advanceIntro() {
-  if (heroMotion.skipIntro) {
-    heroMotion.intro = 1;
-    return;
-  }
-  if (heroMotion.introStarted === 0) {
-    heroMotion.intro = 0;
-    return;
-  }
-  heroMotion.intro = easeOut((performance.now() - heroMotion.introStarted) / INTRO_MS);
-}
-
-function Motes({ count }: { count: number }) {
-  const sprite = useCanvasMap("sprite");
-  const seeds = useMemo(
-    () =>
-      Array.from({ length: count }, (_, index) => ({
-        x: -1.15 + (index % 6) * 0.1,
-        y: ((index * 13) % 20) / 9,
-        z: -0.55 + (index % 5) * 0.08,
-        speed: 0.025 + (index % 5) * 0.01,
-        phase: index * 0.73,
-      })),
-    [count],
-  );
-  const geometry = useMemo(() => {
-    const next = new BufferGeometry();
-    next.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
-    return next;
-  }, [count]);
-  const material = useMemo(
-    () =>
-      new PointsMaterial({
-        color: CREAM,
-        size: count > 12 ? 0.032 : 0.026,
-        map: sprite ?? undefined,
-        transparent: true,
-        opacity: 0.62,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        sizeAttenuation: true,
-      }),
-    [count, sprite],
-  );
-
-  useLayoutEffect(() => {
-    material.map = sprite;
-    material.needsUpdate = true;
-  }, [material, sprite]);
-
-  useLayoutEffect(
-    () => () => {
-      geometry.dispose();
-      material.dispose();
-    },
-    [geometry, material],
-  );
-
-  useFrame(({ clock }) => {
-    const attr = geometry.getAttribute("position");
-    if (!(attr instanceof BufferAttribute)) return;
-    const array = attr.array as Float32Array;
-    const time = clock.elapsedTime;
-    for (let index = 0; index < seeds.length; index += 1) {
-      const seed = seeds[index];
-      if (!seed) continue;
-      array[index * 3] = seed.x + Math.sin(time * 0.17 + seed.phase) * 0.045;
-      array[index * 3 + 1] = 0.45 + ((seed.y + time * seed.speed) % 2.05);
-      array[index * 3 + 2] = seed.z + Math.cos(time * 0.13 + seed.phase) * 0.04;
-    }
-    attr.needsUpdate = true;
-  });
-
-  return <points geometry={geometry} material={material} />;
-}
-
 function Rig({ spin }: { spin: RefObject<Group | null> }) {
   const pointer = useRef({ x: 0, y: 0 });
-  const look = useMemo(() => new Vector3(), []);
+  const look = useMemo(() => new Vector3(0, 1.02, 0), []);
 
   useFrame((state, delta) => {
-    advanceIntro();
     const dt = Math.min(delta, 0.05);
-    const intro = heroMotion.intro;
-    const scroll = heroMotion.scroll;
     if (!heroMotion.dragging) {
-      heroMotion.spinVelocity = MathUtils.damp(heroMotion.spinVelocity, AUTO_SPIN, 1.35, dt);
+      const cruise = heroMotion.presented ? AUTO_SPIN : 0;
+      heroMotion.spinVelocity = MathUtils.damp(heroMotion.spinVelocity, cruise, 1.5, dt);
       heroMotion.yaw += heroMotion.spinVelocity * dt;
     }
-    pointer.current.x = MathUtils.damp(pointer.current.x, heroMotion.dragging ? 0 : heroMotion.x, 2.5, dt);
-    pointer.current.y = MathUtils.damp(pointer.current.y, heroMotion.dragging ? 0 : heroMotion.y, 2.5, dt);
+    const follow = heroMotion.dragging ? 0 : 1;
+    pointer.current.x = MathUtils.damp(pointer.current.x, heroMotion.x * follow, 2.4, dt);
+    pointer.current.y = MathUtils.damp(pointer.current.y, heroMotion.y * follow, 2.4, dt);
+
     const group = spin.current;
     if (group) {
       group.rotation.y = heroMotion.yaw;
-      group.rotation.z = pointer.current.x * -0.015 + scroll * 0.42;
-      group.rotation.x = scroll * -0.16;
-      group.position.y = scroll * 0.16;
+      group.rotation.z = pointer.current.x * -0.012 + heroMotion.scroll * 0.22;
+      group.rotation.x = heroMotion.scroll * -0.08;
+      group.position.y = heroMotion.scroll * 0.06;
     }
 
     const camera = state.camera;
     if (!(camera instanceof PerspectiveCamera)) return;
-    const aspect = state.size.width / Math.max(state.size.height, 1);
-    const portrait = aspect < 1;
-    const fov = (camera.fov * Math.PI) / 180;
-    const worldH = portrait ? 3.2 : 2.52;
-    const worldW = portrait ? 2.35 : 2.15;
-    const distH = worldH / 2 / Math.tan(fov / 2);
-    const distW = worldW / 2 / (Math.tan(fov / 2) * aspect);
-    const dist = Math.max(distH, distW);
-    const introPull = (1 - intro) * 0.42;
-    const baseY = portrait ? 1.08 : 1.24;
-    camera.position.x = MathUtils.damp(camera.position.x, pointer.current.x * 0.12, 2.6, dt);
+    camera.position.x = MathUtils.damp(camera.position.x, pointer.current.x * 0.05, 2.4, dt);
     camera.position.y = MathUtils.damp(
       camera.position.y,
-      baseY + pointer.current.y * -0.04 + scroll * 0.28 + introPull * 0.18,
+      3.05 + pointer.current.y * -0.03 + heroMotion.scroll * 0.1,
       2.4,
       dt,
     );
-    camera.position.z = MathUtils.damp(camera.position.z, dist + introPull + scroll * 0.4, 2.2, dt);
-    look.set(pointer.current.x * 0.04, portrait ? 0.92 : 1.02, 0);
+    camera.position.z = MathUtils.damp(camera.position.z, 5.45 + heroMotion.scroll * 0.2, 2.2, dt);
+    look.set(pointer.current.x * 0.02, 1.02, 0);
     camera.lookAt(look);
   });
 
   return null;
 }
 
-const POCKETS: Array<[number, number, number, number]> = [
-  [0.05, 0.04, 0.02, 0.045],
-  [-0.07, -0.02, 0.05, 0.03],
-  [0.02, 0.08, -0.06, 0.025],
-  [-0.04, 0.01, -0.03, 0.02],
-  [0.08, -0.06, 0.01, 0.018],
-];
-
-function IceCube({
-  iceRef,
-  geometry,
-  material,
-  frost,
-  pocketGeo,
-  pocketMat,
-  pockets,
-  tilt,
-}: {
-  iceRef: RefObject<Group | null>;
-  geometry: RoundedBoxGeometry;
-  material: MeshPhysicalMaterial;
-  frost: MeshPhysicalMaterial;
-  pocketGeo: SphereGeometry;
-  pocketMat: MeshPhysicalMaterial;
-  pockets: number;
-  tilt: [number, number, number];
-}) {
-  return (
-    <group ref={iceRef}>
-      <mesh geometry={geometry} material={material} dispose={null} rotation={tilt}>
-        {POCKETS.slice(0, pockets).map(([x, y, z, scale], index) => (
-          <mesh key={index} geometry={pocketGeo} material={pocketMat} position={[x, y, z]} scale={scale} dispose={null} />
-        ))}
-      </mesh>
-      <mesh geometry={geometry} material={frost} dispose={null} scale={1.04} rotation={tilt} />
-    </group>
-  );
-}
-
 export function HeroScene({
   quality,
+  force,
   onReady,
+  onAbandon,
 }: {
   quality: HeroQuality;
+  force: boolean;
   onReady: () => void;
+  onAbandon: () => void;
 }) {
   const spin = useRef<Group>(null);
-  const bubbles = useRef<InstancedMesh>(null);
-  const floorCaustic = useRef<ShaderMaterial>(null);
-  const iceA = useRef<Group>(null);
-  const iceB = useRef<Group>(null);
-  const meniscus = useRef<Mesh>(null);
-  const ripple = useRef<Mesh>(null);
-  const dummy = useMemo(() => new Object3D(), []);
-  const ready = useRef(false);
+  const done = useRef(false);
   const compiled = useRef(false);
-  const frames = useRef(0);
+  const frames = useRef<number[]>([]);
+  const startedAt = useRef(0);
+  const onReadyRef = useRef(onReady);
+  const onAbandonRef = useRef(onAbandon);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
+  const high = quality === "high";
+  const segments = high ? 72 : 40;
   const glassPoints = useMemo(() => buildGlassPoints(), []);
   const liquidPoints = useMemo(() => buildLiquidPoints(), []);
-  const droplets = useMemo(() => makeDroplets(quality === "high" ? 8 : 4), [quality]);
-  const seeds = useMemo(() => makeBubbles(quality === "high" ? 12 : 6), [quality]);
-  const feather = useCanvasMap("feather");
-  const radial = quality === "high" ? 80 : 40;
-  const high = quality === "high";
+  const cremaMap = useCanvasTexture(paintCrema, 512);
+  const shadowMap = useCanvasTexture(paintShadow, 256);
+  const cremaRadius = Math.max(0.2, outerRadius(CREMA_Y) - 0.07);
 
-  const iceGeo = useMemo(() => new RoundedBoxGeometry(0.34, 0.3, 0.32, high ? 4 : 2, 0.09), [high]);
-  const bubbleGeo = useMemo(() => new SphereGeometry(1, high ? 14 : 8, high ? 10 : 6), [high]);
-  const bubbleMat = useMemo(
-    () =>
-      high
-        ? new MeshPhysicalMaterial({
-            color: CREAM,
-            roughness: 0.05,
-            metalness: 0,
-            transmission: 0.85,
-            thickness: 0.03,
-            ior: 1.05,
-            transparent: true,
-            opacity: 0.45,
-            envMapIntensity: 1.1,
-          })
-        : new MeshBasicMaterial({
-            color: CREAM,
-            transparent: true,
-            opacity: 0.28,
-            depthWrite: false,
-          }),
-    [high],
-  );
-  const dropGeo = useMemo(() => new SphereGeometry(1, high ? 12 : 8, high ? 10 : 6), [high]);
-  const dropMat = useMemo(
-    () =>
-      high
-        ? new MeshPhysicalMaterial({
-            color: "#f7f3ea",
-            roughness: 0.04,
-            metalness: 0,
-            transmission: 1,
-            thickness: 0.04,
-            ior: 1.33,
-            transparent: true,
-            opacity: 0.72,
-          })
-        : new MeshBasicMaterial({
-            color: "#f7f3ea",
-            transparent: true,
-            opacity: 0.45,
-            depthWrite: false,
-          }),
-    [high],
-  );
-  const iceMat = useMemo(() => {
-    const material = new MeshPhysicalMaterial({
-        color: "#f7fbff",
-        metalness: 0,
-        roughness: 0.015,
-        transmission: 1,
-        thickness: 0.28,
-        ior: 1.31,
-        attenuationColor: new Color("#d7e7f0"),
-        attenuationDistance: 0.9,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
-        envMapIntensity: 1.8,
-      side: FrontSide,
-    });
-    return material;
-  }, []);
-  const frostMat = useMemo(
-    () =>
-      new MeshPhysicalMaterial({
-        color: "#f4f7f8",
-        metalness: 0,
-        roughness: 0.9,
-        transmission: 0.2,
-        thickness: 0.04,
-        transparent: true,
-        opacity: 0.08,
-        depthWrite: false,
-        side: FrontSide,
-      }),
-    [],
-  );
-  const pocketGeo = useMemo(() => new SphereGeometry(1, 8, 6), []);
-  const pocketMat = useMemo(
-    () =>
-      new MeshPhysicalMaterial({
-        color: "#ffffff",
-        roughness: 0.15,
-        metalness: 0,
-        transmission: 0.15,
-        transparent: true,
-        opacity: 0.45,
-        depthWrite: false,
-      }),
-    [],
-  );
+  useEffect(() => {
+    onReadyRef.current = onReady;
+    onAbandonRef.current = onAbandon;
+  });
 
-  const floorUniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uColorA: { value: new Color("#8a5a32") },
-      uColorB: { value: new Color("#F2E7D6") },
-      uIntensity: { value: 0.16 },
-    }),
-    [],
-  );
-
-  useLayoutEffect(() => {
+  useEffect(() => {
+    startedAt.current = performance.now();
     let cancel = false;
-    const timer = window.setTimeout(() => {
-      if (!cancel) compiled.current = true;
-    }, 1200);
     gl.compileAsync(scene, camera)
       .catch(() => undefined)
       .finally(() => {
@@ -566,265 +291,144 @@ export function HeroScene({
       });
     return () => {
       cancel = true;
-      window.clearTimeout(timer);
     };
   }, [camera, gl, scene]);
 
-  useLayoutEffect(() => {
-    return () => {
-      iceGeo.dispose();
-      bubbleGeo.dispose();
-      bubbleMat.dispose();
-      dropGeo.dispose();
-      dropMat.dispose();
-      iceMat.dispose();
-      frostMat.dispose();
-      pocketGeo.dispose();
-      pocketMat.dispose();
-    };
-  }, [bubbleGeo, bubbleMat, dropGeo, dropMat, frostMat, iceGeo, iceMat, pocketGeo, pocketMat]);
-
-  useLayoutEffect(() => {
-    const mesh = bubbles.current;
-    if (!mesh) return;
-    seeds.forEach((seed, index) => {
-      const y = BOWL_BOTTOM + 0.2 + (seed.offset % 1) * (LIQUID_Y - BOWL_BOTTOM - 0.35);
-      const limit = Math.max(0.04, outerRadius(y) - 0.12);
-      dummy.position.set(Math.cos(seed.angle) * seed.radius * limit, y, Math.sin(seed.angle) * seed.radius * limit);
-      dummy.scale.setScalar(seed.size);
-      dummy.rotation.set(0, 0, 0);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [dummy, seeds]);
-
-  useFrame((state) => {
-    const time = state.clock.elapsedTime;
-    advanceIntro();
-    const intro = heroMotion.intro;
-    if (floorCaustic.current) floorCaustic.current.uniforms.uTime.value = time;
-    if (iceA.current) {
-      iceA.current.position.set(0.78, 1.8 + Math.sin(time * 0.4) * 0.008 * intro, 0.16);
-      iceA.current.scale.setScalar(0.88);
-      iceA.current.rotation.y = 0.35 + time * 0.04;
-    }
-    if (iceB.current) {
-      iceB.current.position.set(-0.8, 1.9 + Math.sin(time * 0.33 + 1.1) * 0.008 * intro, 0.02);
-      iceB.current.scale.setScalar(0.66);
-      iceB.current.rotation.z = -0.45 + Math.sin(time * 0.18) * 0.02 * intro;
-    }
-    if (meniscus.current) {
-      meniscus.current.scale.set(1 + Math.sin(time * 1.2) * 0.01, 1, 1 + Math.cos(time * 0.9) * 0.01);
-    }
-    if (ripple.current) {
-      const splash = MathUtils.clamp(intro / 0.55, 0, 1);
-      ripple.current.scale.setScalar(0.55 + splash * 0.85);
-      const material = ripple.current.material;
-      if (!Array.isArray(material)) material.opacity = Math.sin(splash * Math.PI) * 0.18;
-    }
-
-    const mesh = bubbles.current;
-    if (mesh) {
-      seeds.forEach((seed, index) => {
-        const cycle = (time * seed.speed + seed.offset) % 1;
-        const y = BOWL_BOTTOM + 0.18 + cycle * (LIQUID_Y - BOWL_BOTTOM - 0.32);
-        const limit = Math.max(0.04, outerRadius(y) - 0.14);
-        dummy.position.set(
-          Math.cos(seed.angle + time * 0.03) * Math.min(seed.radius, 0.75) * limit,
-          y,
-          Math.sin(seed.angle + time * 0.03) * Math.min(seed.radius, 0.75) * limit,
-        );
-        dummy.scale.setScalar(seed.size);
-        dummy.rotation.set(0, 0, 0);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(index, dummy.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    }
-
-    if (!ready.current && compiled.current) {
-      frames.current += 1;
-      if (frames.current >= 3) {
-        ready.current = true;
-        onReady();
+  useFrame((_, delta) => {
+    if (done.current) return;
+    const elapsed = performance.now() - startedAt.current;
+    if (!compiled.current) {
+      if (!force && elapsed > PRESENT_BUDGET_MS) {
+        done.current = true;
+        onAbandonRef.current();
       }
+      return;
     }
+    frames.current.push(Math.min(delta, 0.25) * 1000);
+    if (frames.current.length < WARMUP_DISCARD + WARMUP_KEEP) {
+      if (!force && elapsed > PRESENT_BUDGET_MS) {
+        done.current = true;
+        onAbandonRef.current();
+      }
+      return;
+    }
+    done.current = true;
+    const sample = frames.current.slice(WARMUP_DISCARD);
+    if (force || presentationIsSmooth(sample)) onReadyRef.current();
+    else onAbandonRef.current();
   });
-
-  const lip = Math.max(0.2, outerRadius(LIQUID_Y) - 0.06);
 
   return (
     <>
       <StudioEnvironment />
       <Rig spin={spin} />
 
-      <ambientLight intensity={0.045} color="#2a1218" />
-        <spotLight
-        position={[-3.1, 6.4, 3.1]}
-        angle={0.34}
-        penumbra={0.72}
-        intensity={110}
-        color="#f0d7a4"
+      <ambientLight intensity={0.05} color={NIGHT} />
+      <spotLight
+        position={[-2.4, 6.4, 2.6]}
+        angle={0.42}
+        penumbra={0.8}
+        intensity={48}
+        color={CREAM}
         decay={2}
         distance={18}
       />
       <spotLight
-        position={[3.6, 2.6, -2.8]}
-        angle={0.55}
+        position={[2.8, 4.2, 2.2]}
+        angle={0.5}
         penumbra={1}
-        intensity={36}
-        color={CREAM}
+        intensity={18}
+        color={AMBER}
         decay={2}
         distance={14}
       />
       <spotLight
-        position={[0.4, 4.8, 4.4]}
-        angle={0.42}
-        penumbra={0.85}
-        intensity={24}
-        color="#fff6ea"
+        position={[-1.6, 2.8, -2.4]}
+        angle={0.6}
+        penumbra={1}
+        intensity={8}
+        color={BRASS}
         decay={2}
         distance={12}
       />
-      <directionalLight position={[3.2, 1.4, 2.2]} intensity={0.16} color="#17615E" />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.05]}>
-        <circleGeometry args={[2.4, radial]} />
-        <meshPhysicalMaterial
-          color="#12080c"
-          roughness={0.42}
-          metalness={0.28}
-          envMapIntensity={0.35}
-          transparent
-          alphaMap={feather ?? undefined}
-          depthWrite={false}
-        />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0.02]}>
-        <circleGeometry args={[1.05, high ? 64 : 32]} />
-        <shaderMaterial
-          ref={floorCaustic}
-          transparent
-          depthWrite={false}
-          blending={AdditiveBlending}
-          uniforms={floorUniforms}
-          vertexShader={CAUSTIC_VERT}
-          fragmentShader={CAUSTIC_FRAG}
-        />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0.02]}>
+        <circleGeometry args={[0.85, high ? 48 : 24]} />
+        <meshBasicMaterial transparent opacity={0.85} alphaMap={shadowMap ?? undefined} depthWrite={false} />
       </mesh>
 
-      <group ref={spin} position={[0, 0.04, 0]}>
+      <group ref={spin}>
         <mesh renderOrder={1}>
-          <latheGeometry args={[liquidPoints, radial]} />
-          <meshPhysicalMaterial
-            color="#B91C3A"
-            roughness={0.18}
-            metalness={0.03}
-            thickness={0.7}
-            ior={1.34}
-            attenuationColor="#4a0c18"
-            attenuationDistance={0.62}
-            envMapIntensity={0.5}
-            side={FrontSide}
+          <latheGeometry args={[liquidPoints, segments]} />
+          <meshStandardMaterial color="#5C321C" roughness={0.4} metalness={0.04} envMapIntensity={0.22} />
+        </mesh>
+
+        <mesh position={[0, CREMA_Y - 0.02, 0]} renderOrder={2}>
+          <cylinderGeometry args={[cremaRadius, cremaRadius * 0.98, 0.04, segments, 1, true]} />
+          <meshStandardMaterial color="#C6A36E" roughness={0.84} metalness={0} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, CREMA_Y, 0]} renderOrder={3}>
+          <circleGeometry args={[cremaRadius, segments]} />
+          <meshStandardMaterial
+            map={cremaMap ?? undefined}
+            roughness={0.9}
+            metalness={0}
+            envMapIntensity={0.08}
           />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, LIQUID_Y + 0.01, 0]} renderOrder={2}>
-          <circleGeometry args={[lip * 0.96, high ? 64 : 32]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, CREMA_Y + 0.002, 0]}>
+          <torusGeometry args={[cremaRadius * 0.97, 0.01, 8, segments]} />
+          <meshStandardMaterial color="#E2C48A" roughness={0.7} metalness={0} />
+        </mesh>
+
+        <group position={[0, CREMA_Y, 0]}>
+          {BEANS.map((bean, index) => (
+            <group key={index} position={bean.position} rotation={bean.rotation} scale={bean.scale}>
+              <mesh scale={[0.15, 0.055, 0.098]}>
+                <sphereGeometry args={[1, high ? 24 : 14, high ? 16 : 10]} />
+                <meshStandardMaterial color={BEAN} roughness={0.46} metalness={0.06} envMapIntensity={0.4} />
+              </mesh>
+              <mesh position={[0, 0.028, 0]} scale={[0.11, 0.018, 0.07]}>
+                <sphereGeometry args={[1, 12, 8]} />
+                <meshStandardMaterial color={CREASE} roughness={0.62} metalness={0} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+
+        <mesh renderOrder={4}>
+          <latheGeometry args={[glassPoints, segments]} />
           <meshPhysicalMaterial
-            color={WINE}
-            roughness={0.06}
-            metalness={0.05}
-            clearcoat={1}
-            clearcoatRoughness={0.08}
-            envMapIntensity={0.85}
+            color="#f4efe4"
+            roughness={0.16}
+            metalness={0}
             transparent
-            opacity={0.42}
+            opacity={0.13}
+            clearcoat={0.45}
+            clearcoatRoughness={0.2}
+            envMapIntensity={0.4}
+            side={DoubleSide}
             depthWrite={false}
           />
         </mesh>
-        <mesh ref={meniscus} rotation={[Math.PI / 2, 0, 0]} position={[0, LIQUID_Y + 0.006, 0]}>
-          <torusGeometry args={[lip, 0.01, 8, high ? 72 : 36]} />
-          <meshPhysicalMaterial color="#f3d5d6" roughness={0.14} metalness={0} clearcoat={0.6} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
+          <circleGeometry args={[0.38, high ? 48 : 28]} />
+          <meshBasicMaterial color="#f4efe6" transparent opacity={0.16} depthWrite={false} />
         </mesh>
-        <mesh renderOrder={3}>
-          <latheGeometry args={[glassPoints, radial]} />
-          <meshPhysicalMaterial
-            color="#f4efe6"
-            roughness={0.03}
-            metalness={0}
-            transmission={1}
-            thickness={0.12}
-            ior={1.52}
-            attenuationColor="#fff8ef"
-            attenuationDistance={2.4}
-            clearcoat={1}
-            clearcoatRoughness={0.04}
-            specularIntensity={1}
-            specularColor="#fffaf3"
-            envMapIntensity={1.05}
-            side={FrontSide}
-          />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, RIM_Y + 0.012, 0]}>
-          <torusGeometry args={[RIM_R - 0.002, 0.018, 12, high ? 96 : 48]} />
-          <meshPhysicalMaterial
-            color={BRASS}
-            metalness={1}
-            roughness={0.22}
-            clearcoat={0.35}
-            clearcoatRoughness={0.18}
-            envMapIntensity={1.45}
-            onUpdate={(material) => {
-              material.anisotropy = 0.55;
-            }}
-          />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, RIM_Y + 0.024, 0]}>
-          <torusGeometry args={[RIM_R - 0.004, 0.0035, 6, high ? 80 : 40]} />
-          <meshBasicMaterial color={CREAM} transparent opacity={0.5} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <torusGeometry args={[0.39, 0.016, 10, high ? 80 : 42]} />
+          <meshStandardMaterial color="#f3eadc" transparent opacity={0.7} roughness={0.16} metalness={0.14} />
         </mesh>
 
-        {droplets.map((drop, index) => (
-          <mesh
-            key={index}
-            geometry={dropGeo}
-            material={dropMat}
-            dispose={null}
-            position={drop.position}
-            scale={drop.scale}
-          />
-        ))}
-
-        <instancedMesh ref={bubbles} args={[bubbleGeo, bubbleMat, seeds.length]} />
-
-        <mesh ref={ripple} rotation={[Math.PI / 2, 0, 0]} position={[0, LIQUID_Y + 0.02, 0]}>
-          <ringGeometry args={[0.2, 0.228, high ? 48 : 24]} />
-          <meshBasicMaterial color={CREAM} transparent opacity={0} depthWrite={false} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, RIM_Y + 0.012, 0]} renderOrder={5}>
+          <torusGeometry args={[RIM_R - 0.004, 0.026, 12, high ? 96 : 48]} />
+          <meshStandardMaterial color={BRASS} metalness={1} roughness={0.28} envMapIntensity={1.45} />
         </mesh>
-
-        <IceCube
-          iceRef={iceA}
-          geometry={iceGeo}
-          material={iceMat}
-          frost={frostMat}
-          pocketGeo={pocketGeo}
-          pocketMat={pocketMat}
-          pockets={high ? 4 : 2}
-          tilt={[0.42, 0.4, 0.22]}
-        />
-        <IceCube
-          iceRef={iceB}
-          geometry={iceGeo}
-          material={iceMat}
-          frost={frostMat}
-          pocketGeo={pocketGeo}
-          pocketMat={pocketMat}
-          pockets={high ? 3 : 2}
-          tilt={[0.2, -0.55, -0.32]}
-        />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, RIM_Y + 0.028, 0]}>
+          <torusGeometry args={[RIM_R - 0.006, 0.004, 6, high ? 80 : 40]} />
+          <meshBasicMaterial color={CREAM} transparent opacity={0.55} />
+        </mesh>
       </group>
-      <Motes count={high ? 22 : 9} />
     </>
   );
 }
