@@ -7,27 +7,29 @@ function Diamond() {
 
 export function HeroLockup() {
   return (
-    <div className="lockup">
-      <p className="lk-top">
-        New Jersey
-        <Diamond />
-        New York
-        <Diamond />
-        South Florida
-      </p>
-      <h1 className="hero-logo-heading">
-        <span className="hero-logo-frame">
-          <Image
-            src={BRAND_LOGO_ON_DARK}
-            alt="PartyTenders. Your party, we tend."
-            fill
-            priority
-            unoptimized
-            sizes="(min-width: 1024px) 580px, 330px"
-            className="hero-logo"
-          />
-        </span>
-      </h1>
+    <>
+      <div className="lockup">
+        <p className="lk-top">
+          New Jersey
+          <Diamond />
+          New York
+          <Diamond />
+          South Florida
+        </p>
+        <h1 className="hero-logo-heading">
+          <span className="hero-logo-frame">
+            <Image
+              src={BRAND_LOGO_ON_DARK}
+              alt="PartyTenders. Your party, we tend."
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 420px, 330px"
+              className="hero-logo"
+            />
+          </span>
+        </h1>
+      </div>
       <p className="hero-services">
         Bartenders
         <Diamond />
@@ -35,7 +37,7 @@ export function HeroLockup() {
         <Diamond />
         Catering
       </p>
-    </div>
+    </>
   );
 }
 

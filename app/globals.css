@@ -47,7 +47,7 @@
 
 /* ---------- base ---------- */
 *{ box-sizing:border-box }
-html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; background:#150B0E; color-scheme:dark }
+html{ scroll-behavior:smooth; scroll-padding-top:64px; -webkit-text-size-adjust:100%; background:#150B0E; color-scheme:dark }
 body{ margin:0; background:#150B0E; color:var(--cream); font:400 1.03rem/1.55 var(--fb); }
 img{ display:block; max-width:100% }
 a{ color:inherit }
@@ -78,11 +78,12 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 
 /* ---------- header ---------- */
 .hdr{ position:fixed; inset:0 0 auto; z-index:30; height:64px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:0 20px;
-  color:var(--cream); transition:background-color .35s, color .35s; }
+  background:#150B0E; color:var(--cream); transition:background-color .35s, color .35s, box-shadow .35s; }
+.hdr.solid{ box-shadow:inset 0 -1px 0 rgba(212,174,105,.55) }
 .hdr[data-w="bar"]{ background:var(--bar); color:var(--barfg) }
 .hdr[data-w="team"]{ background:var(--team); color:var(--teamfg) }
 .hdr[data-w="cream"]{ background:var(--cream); color:var(--night) }
-.hdr[data-w="night"].solid{ background:var(--night) }
+.hdr[data-w="cream"].solid{ box-shadow:inset 0 -1px 0 rgba(21,11,14,.28) }
 .hdr-menu{ justify-self:start; display:flex; align-items:center; gap:14px; background:none; border:0; color:inherit; font:600 12px/1 var(--fb); letter-spacing:.2em; text-transform:uppercase; padding:10px 4px; cursor:pointer; min-height:44px }
 .burger{ display:grid; gap:5px; width:22px }
 .burger i{ height:1.5px; background:currentColor; display:block }
@@ -179,14 +180,18 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   font:600 10px/1.3 var(--fb); letter-spacing:.16em; text-transform:uppercase; color:var(--brass);
 }
 @media (min-width:1024px){
-  .hero{ padding:108px var(--gutter) 30px }
-  .lockup{ width:min(580px, 70vw) }
-  .lk-top{ margin-bottom:20px; font-size:20px }
-  .hero-services{ margin-top:22px; font-size:12px; letter-spacing:.26em }
+  /* The glass is the piece that grows. The logo yields height so a laptop still fits the CTA. */
+  .hero{ padding:76px var(--gutter) 6px }
+  .lockup{ order:1; width:min(640px, 78vw); flex:0 0 auto }
+  .lk-top{ margin-bottom:6px; font-size:20px }
+  .hero-logo-heading{ width:min(100%, 460px, calc(10.5vh * 761.75 / 224)); margin-inline:auto }
+  .hero-services{
+    order:5; margin:8px 0 0; font-size:12px; letter-spacing:.26em;
+  }
   .hero-services .diamond{ margin:0 12px 2px }
-  .hero-stage{ margin-top:24px }
-  .hero-actions{ margin-top:32px }
-  .hero-creds{ margin-top:18px; font-size:11px; letter-spacing:.2em }
+  .hero-stage{ order:3; flex:1 1 0; margin-top:6px; min-height:0 }
+  .hero-actions{ order:4; margin-top:10px }
+  .hero-creds{ margin-top:8px; font-size:11px; letter-spacing:.2em }
   .hero-logo-frame::after{ display:none }
   .diamond{ margin:0 14px 3px }
 }
@@ -303,6 +308,7 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   .fusion .links{ justify-content:flex-start }
 }
 @media (min-width:1024px){
+  html{ scroll-padding-top:72px }
   .hdr{ height:72px; padding:0 var(--gutter) }
   .house, .line, .proof, .fusion, .quote, .foot{
     padding:var(--section-y) max(var(--gutter), calc((100% - var(--container)) / 2));
