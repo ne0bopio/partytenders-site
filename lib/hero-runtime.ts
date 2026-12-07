@@ -9,7 +9,7 @@ export const MAX_FLING = 28;
 
 export const HERO_FRAME_COUNT = 64;
 
-export const HERO_STILL_SIZES = "(min-width: 860px) 440px, 92vw";
+export const HERO_STILL_SIZES = "(min-width: 1024px) 420px, 70vw";
 
 export const HERO_STILL_AVIF_SRCSET = "/hero/still-480.avif 480w, /hero/still-720.avif 720w";
 

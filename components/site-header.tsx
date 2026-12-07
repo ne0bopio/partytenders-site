@@ -9,7 +9,7 @@ const LINKS = [
   { href: "#bar", label: "The Bar" },
   { href: "#about", label: "About Danielle", small: true },
   { href: "#fusion", label: "Fusion Mixology Cart", small: true },
-  { href: "#quote", label: "Get a quote", small: true },
+  { href: "#quote", label: "Request a quote", small: true },
 ] as const;
 
 export function SiteHeader() {
@@ -143,7 +143,7 @@ export function SiteHeader() {
             <i />
             <i />
           </span>
-          Menu
+          <span className="hdr-menu-label">Menu</span>
         </button>
         <a className="hdr-mark" href="#top" aria-label="PartyTenders, back to top">
           <Image
@@ -154,8 +154,8 @@ export function SiteHeader() {
             unoptimized
           />
         </a>
-        <a className="hdr-quote" href="#quote">
-          Get a quote
+        <a className="btn btn-secondary btn-sm hdr-quote" href="#quote">
+          Request a quote
         </a>
       </header>
       <nav
@@ -174,7 +174,7 @@ export function SiteHeader() {
           ))}
         </ul>
         <p className="menu-foot">
-          Jersey City, NJ and South Florida
+          New Jersey · New York · South Florida
           <br />
           <a href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>
         </p>

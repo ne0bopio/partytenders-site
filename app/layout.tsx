@@ -33,12 +33,12 @@ export const metadata: Metadata = {
     template: "%s · PartyTenders",
   },
   description:
-    "Bartenders, servers, grill cooks and catering for parties in New Jersey, New York and South Florida. Licensed and insured. Your party, we tend.",
+    "Bartenders, wait staff and catering for parties in New Jersey, New York and South Florida. Your party, we tend.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "PartyTenders | Your party, we tend",
     description:
-      "Bartenders, servers and catering for parties in New Jersey, New York and South Florida.",
+      "Bartenders, wait staff and catering for parties in New Jersey, New York and South Florida.",
     type: "website",
     url: "/",
     siteName: "PartyTenders",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PartyTenders | Your party, we tend",
     description:
-      "Bartenders, servers and catering for parties in New Jersey, New York and South Florida.",
+      "Bartenders, wait staff and catering for parties in New Jersey, New York and South Florida.",
     images: ["/fotos/venue-flores.jpg"],
   },
   icons: {
