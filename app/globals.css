@@ -142,11 +142,28 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 }
 .hero-cta:hover{ filter:brightness(1.08) }
 @media (min-width:860px){
-  .hero{ padding:96px 40px 32px; gap:2px }
+  .hero{
+    padding:96px 40px 32px; gap:2px;
+    /* Flat Night. The photo is already feathered to this color, so a gradient here draws a box around it. */
+    background:#150B0E;
+  }
+  .hero::before,.hero::after{ display:none }
   .lk-top{ margin-bottom:12px; font-size:1.2rem }
+  /* The brass sweep is a 105° band. On a wide logo it slides off the wordmark and reads as a streak. */
+  .hero-logo-frame::after{ display:none }
   .hero-stage{
     height:100%; width:auto; max-width:min(520px, 46vw); max-height:100%;
     aspect-ratio:4 / 5; margin:0;
+  }
+  .hero-photo{
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 6%, #000 96%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 24%, #000 76%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 6%, #000 96%, transparent 100%);
+    mask-composite: intersect;
   }
   .hero-actions{ gap:14px }
 }
