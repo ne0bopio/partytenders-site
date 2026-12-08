@@ -26,10 +26,15 @@ export function BarSection() {
         </figure>
         <figure className="frame c2" data-speed="-.06">
           <Photo
-            src="/fotos/shots.jpg"
-            alt="A PartyTenders bartender pouring a round of shots"
-            objectPosition="50% 30%"
+            src="/media/bartender-pour-1080.jpg"
+            alt="A PartyTenders bartender in a black suit pours a cocktail into a jigger on a white bar, with dried orange slices and cinnamon sticks"
+            objectPosition="50% 38%"
             sizes="(min-width: 860px) 300px, 46vw"
+            loading="lazy"
+            sources={{
+              avif: "/media/bartender-pour-800.avif 800w, /media/bartender-pour-1080.avif 1080w",
+              webp: "/media/bartender-pour-800.webp 800w, /media/bartender-pour-1080.webp 1080w",
+            }}
           />
         </figure>
         <figure

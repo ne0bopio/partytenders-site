@@ -231,8 +231,49 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .ltext{ margin:var(--s-5) auto 0; max-width:var(--measure); font-size:1.06rem }
 .line-col{ height:min(112vw,600px); margin-top:-3vw; z-index:2 }
 .line-col .c1{ left:0; top:8%; width:min(44%,330px); aspect-ratio:4/5 }
-.line-col .c2{ left:50%; translate:-50% var(--py,0px); top:5%; width:min(46%,320px); aspect-ratio:3/4.1; z-index:1 }
+.line-col .c2{ left:50%; translate:-50% var(--py,0px); top:5%; width:min(46%,320px); aspect-ratio:3/4.1; z-index:1; background:#1a1012 }
+.collage picture{ display:block; position:absolute; inset:0 }
 .line-col .c3{ right:0; top:46%; width:min(42%,320px); aspect-ratio:4/3; z-index:2 }
+
+/* ---------- behind the bar ---------- */
+.behind{
+  padding:var(--section-y-m) var(--gutter-m);
+  display:grid; justify-items:center; align-items:center; gap:var(--s-6);
+  text-align:center;
+  box-shadow:inset 0 1px 0 rgba(212,174,105,.45);
+}
+.behind-copy{ max-width:38ch }
+.behind-h{
+  margin:var(--s-2) 0 0;
+  font:var(--fdw) clamp(2rem,6.2vw,3.6rem)/.96 var(--fd);
+  letter-spacing:var(--fdtrack); text-transform:uppercase;
+}
+.behind-lead{ margin:var(--s-5) 0 0; font-size:1.06rem }
+.behind-stage{
+  position:relative; width:min(70vw,280px); aspect-ratio:720 / 1280; margin:0;
+  background:var(--night); overflow:hidden;
+}
+.behind-stage video,
+.behind-poster,
+.behind-poster img{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center center;
+}
+.behind-poster{ z-index:1; transition:opacity .2s linear }
+.behind-poster.is-hidden{ opacity:0; pointer-events:none }
+.behind-toggle{
+  position:absolute; z-index:2; left:var(--s-2); bottom:var(--s-2);
+  min-height:44px; padding:0 var(--s-4);
+  border:1px solid var(--brass); border-radius:var(--btn-radius);
+  background:rgba(21,11,14,.78); color:var(--brass);
+  font:600 12px/1 var(--fb); letter-spacing:.16em; text-indent:.16em;
+  text-transform:uppercase; cursor:pointer;
+}
+.behind-toggle:hover{ background:rgba(21,11,14,.92); color:var(--cream); border-color:var(--cream) }
+.behind-toggle:active{ transform:translateY(1px) }
+@media (prefers-reduced-motion:reduce){
+  .behind-poster{ transition:none }
+}
 
 /* ---------- proof ---------- */
 .proof{ padding:var(--section-y-m) var(--gutter-m); text-align:center }
@@ -296,7 +337,7 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 
 /* ---------- desktop ---------- */
 @media (min-width:768px){
-  .house, .line, .proof, .fusion, .quote, .foot{ padding:104px 32px }
+  .house, .line, .proof, .fusion, .quote, .foot, .behind{ padding:104px 32px }
 }
 @media (min-width:860px){
   .line-col{ height:560px; margin-top:-16px }
@@ -306,11 +347,17 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   .line-col .c3{ right:4%; width:320px }
   .fusion{ grid-template-columns:auto minmax(0,460px); justify-content:center; align-items:center; text-align:left; justify-items:start }
   .fusion .links{ justify-content:flex-start }
+  .behind{
+    grid-template-columns:auto auto;
+    justify-content:center; justify-items:start; text-align:left; column-gap:var(--s-8);
+  }
+  .behind-copy{ justify-self:end }
+  .behind-stage{ width:clamp(220px,26vw,320px); justify-self:start }
 }
 @media (min-width:1024px){
   html{ scroll-padding-top:72px }
   .hdr{ height:72px; padding:0 var(--gutter) }
-  .house, .line, .proof, .fusion, .quote, .foot{
+  .house, .line, .proof, .fusion, .quote, .foot, .behind{
     padding:var(--section-y) max(var(--gutter), calc((100% - var(--container)) / 2));
   }
 }
