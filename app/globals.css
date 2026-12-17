@@ -332,6 +332,105 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 
 /* Production build: palette 2 and type 3 are set on <html> in app/layout.tsx. */
 
+/* ---------- links hub (business-card QR) ---------- */
+/* Wine on cream. Brass type on cream is about 1.7:1, so the rule and tagline stay wine. */
+.hub{
+  min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  padding:max(28px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background:var(--night); color:var(--cream); text-align:center;
+}
+@supports (justify-content:safe center){
+  .hub{ justify-content:safe center }
+}
+.hub-area{
+  margin:0; max-width:22rem;
+  font:italic var(--faw) 17px/1.45 var(--fa); letter-spacing:.04em; color:var(--brass);
+}
+.hub-area .diamond{ width:4px; height:4px; margin:0 10px 2px }
+.hub-card{
+  container-type:inline-size;
+  position:relative; width:min(100%, 420px); margin-top:86px;
+  padding:86px 16px 16px;
+  background:var(--cream); color:var(--night); border-radius:2px; text-align:center;
+  box-shadow:0 0 0 1px var(--brass), 0 24px 48px rgba(0,0,0,.28);
+}
+.hub-seal{
+  position:absolute; z-index:1; left:50%; top:0; transform:translate(-50%, -46%);
+  width:112px; padding:8px 8px 4px; background:var(--cream);
+}
+.hub-seal img{ width:100%; height:auto }
+.hub-title{
+  --n:13;
+  margin:0;
+  font-family:var(--fd); font-weight:var(--fdw); font-size:1.65rem;
+  font-size:min(calc((100cqi - 4px) / (var(--n) * var(--cw))), 2.45rem);
+  line-height:.95; letter-spacing:var(--fdtrack); text-transform:uppercase;
+}
+.hub-rule{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:min(168px, 64%); margin:14px auto 10px;
+}
+.hub-rule span{ flex:1; height:1px; background:var(--bar) }
+.hub-rule i{ width:5px; height:5px; background:var(--bar); transform:rotate(45deg) }
+.hub-tag{ margin:0; font:italic var(--faw) 1.45rem/1.15 var(--fa); color:var(--bar) }
+.hub-summary{
+  margin:12px auto 22px; max-width:34ch;
+  font-size:1.02rem; line-height:1.45;
+}
+.hub-list{ display:grid; gap:10px; text-align:left }
+.hub-link{
+  display:grid; grid-template-columns:42px minmax(0,1fr) 18px; gap:12px; align-items:center;
+  min-height:68px; padding:10px 12px 10px 10px;
+  border:1px solid rgba(21,11,14,.22); border-radius:var(--btn-radius);
+  background:transparent; color:var(--night); text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .18s var(--btn-ease), border-color .18s var(--btn-ease), transform .08s var(--btn-ease);
+}
+.hub-link:hover{ background:rgba(21,11,14,.04); border-color:var(--night) }
+.hub-link:active{ transform:translateY(1px) }
+.hub-link:focus-visible{ outline:2px solid var(--night); outline-offset:3px }
+.hub-link.is-featured{ background:var(--brass); border-color:var(--brass) }
+.hub-link.is-featured:hover{ background:var(--brass-hover); border-color:var(--brass-hover) }
+.hub-link.is-featured:active{ background:var(--brass-press); border-color:var(--brass-press) }
+.hub-icon{
+  width:42px; height:42px; display:grid; place-items:center;
+  background:var(--night); color:var(--cream); border-radius:var(--btn-radius);
+}
+.hub-icon svg,.hub-arrow svg{
+  width:20px; height:20px; display:block; fill:none; stroke:currentColor;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+}
+.hub-copy{ position:relative; min-width:0 }
+.hub-label{ display:block; font:600 15px/1.25 var(--fb); letter-spacing:.02em }
+.hub-detail{
+  display:block; margin-top:2px;
+  font:400 13px/1.35 var(--fb); color:rgba(21,11,14,.72); overflow-wrap:break-word;
+}
+.hub-arrow{ display:grid; color:var(--night) }
+.hub-sr{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+.hub-legal{
+  margin:22px 0 0; font:400 13px/1.4 var(--fb); letter-spacing:.04em;
+  color:rgba(242,231,214,.78);
+}
+@media (max-width:360px){
+  .hub{ padding-left:14px; padding-right:14px }
+  .hub-card{ padding-left:12px; padding-right:12px }
+  .hub-link{ gap:10px; padding-right:10px }
+  .hub-label{ font-size:14px }
+  .hub-detail{ font-size:12.5px }
+}
+@media (min-width:768px){
+  .hub-area{ font-size:20px }
+  .hub-card{ width:min(100%, 440px); padding:92px 24px 20px }
+  .hub-summary{ font-size:1.06rem }
+}
+@media (prefers-reduced-motion:reduce){
+  .hub-link:active{ transform:none }
+}
+
 /* ---------- admin stub ---------- */
 .admin-stub{ min-height:100vh; display:grid; align-content:center; justify-items:center; text-align:center; padding:96px 24px; background:var(--night); color:var(--cream) }
 .admin-stub h1{ margin:8px 0 0; font:var(--fdw) clamp(2.6rem,8vw,4.8rem)/.9 var(--fd); letter-spacing:var(--fdtrack); text-transform:uppercase }
