@@ -134,7 +134,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .hero{
   position:relative; isolation:isolate; height:100svh; min-height:100svh; overflow:clip; text-align:center;
   display:flex; flex-direction:column; align-items:center;
-  padding:84px var(--gutter-m) 26px;
+  padding:84px var(--gutter-m) var(--s-6);
   background:#150B0E;
 }
 .lockup{ position:relative; z-index:5; width:min(330px, 88vw); flex:none }
@@ -181,7 +181,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 }
 @media (min-width:1024px){
   /* The glass is the piece that grows. The logo yields height so a laptop still fits the CTA. */
-  .hero{ padding:76px var(--gutter) 6px }
+  .hero{ padding:76px var(--gutter) var(--s-6) }
   .lockup{ order:1; width:min(640px, 78vw); flex:0 0 auto }
   .lk-top{ margin-bottom:6px; font-size:20px }
   .hero-logo-heading{ width:min(100%, 460px, calc(10.5vh * 761.75 / 224)); margin-inline:auto }

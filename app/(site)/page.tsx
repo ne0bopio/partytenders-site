@@ -11,12 +11,12 @@ export default function HomePage() {
   return (
     <main id="top">
       <Hero />
+      <QuoteSection />
       <Ticker />
       <House />
       <BarSection />
       <ProofSection />
       <FusionSection />
-      <QuoteSection />
       <PageReady />
     </main>
   );
