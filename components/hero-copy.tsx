@@ -16,6 +16,7 @@ export function HeroLockup() {
           <Diamond />
           South Florida
         </p>
+        <p className="lk-role">Day Coordinator</p>
         <h1 className="hero-logo-heading">
           <span className="hero-logo-frame">
             <Image
@@ -50,7 +51,7 @@ export function HeroActions() {
       <p className="hero-creds">
         <span>Best of The Bash 4×</span>
         <Diamond />
-        <span>RAMP &amp; TIPS certified</span>
+        <span>Fully Insured</span>
       </p>
     </div>
   );
