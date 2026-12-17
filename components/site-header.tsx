@@ -6,7 +6,7 @@ import { BRAND_MARK, BRAND_MARK_ON_DARK } from "@/lib/brand";
 import { PHONE_DISPLAY, PHONE_E164 } from "@/lib/site";
 
 const LINKS = [
-  { href: "#bar", label: "The Bar" },
+  { href: "#events", label: "Events" },
   { href: "#about", label: "About Danielle", small: true },
   { href: "#fusion", label: "Fusion Mixology Cart", small: true },
   { href: "#quote", label: "Request a quote", small: true },

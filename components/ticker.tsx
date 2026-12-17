@@ -6,7 +6,7 @@ const WORDS = [
   "Grill cooks",
   "Catering",
   "Rentals",
-  "Mixer packages",
+  "Custom packages",
 ] as const;
 
 function Star() {

@@ -1,4 +1,4 @@
-import { BarSection } from "@/components/bar-section";
+import { EventsSection } from "@/components/events-section";
 import { FusionSection } from "@/components/fusion-section";
 import { Hero } from "@/components/hero";
 import { House } from "@/components/house";
@@ -14,7 +14,7 @@ export default function HomePage() {
       <QuoteSection />
       <Ticker />
       <House />
-      <BarSection />
+      <EventsSection />
       <ProofSection />
       <FusionSection />
       <PageReady />
