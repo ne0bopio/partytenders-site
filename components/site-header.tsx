@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { BRAND_MARK, BRAND_MARK_ON_DARK } from "@/lib/brand";
+import { BRAND_HEADER_ON_DARK, BRAND_HEADER_ON_LIGHT } from "@/lib/brand";
 import { PHONE_DISPLAY, PHONE_E164 } from "@/lib/site";
 
 const LINKS = [
@@ -147,10 +147,10 @@ export function SiteHeader() {
         </button>
         <a className="hdr-mark" href="#top" aria-label="PartyTenders, back to top">
           <Image
-            src={!open && world === "bar" ? BRAND_MARK_ON_DARK : BRAND_MARK}
+            src={!open && world === "bar" ? BRAND_HEADER_ON_DARK : BRAND_HEADER_ON_LIGHT}
             alt=""
-            width={200}
-            height={268}
+            width={184}
+            height={17}
             unoptimized
           />
         </a>

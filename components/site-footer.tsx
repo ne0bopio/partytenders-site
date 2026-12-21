@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { BRAND_LOGO_ON_DARK } from "@/lib/brand";
 import {
   FACEBOOK_URL,
   INSTAGRAM_URL,
@@ -10,7 +12,16 @@ export function SiteFooter() {
     <footer className="foot w-bar wine-frame" data-world="bar">
       <span className="wine-diamond wine-diamond-top" aria-hidden="true" />
       <span className="wine-diamond wine-diamond-bottom" aria-hidden="true" />
-      <p className="foot-mark">PartyTenders LLC</p>
+      <p className="foot-mark">
+        <Image
+          src={BRAND_LOGO_ON_DARK}
+          alt="PartyTenders"
+          width={280}
+          height={38}
+          unoptimized
+        />
+      </p>
+      <p className="foot-legal-name">PartyTenders LLC</p>
       <p>New Jersey · New York · South Florida</p>
       <p>
         <a href={`tel:${PHONE_E164}`}>{PHONE_DISPLAY}</a>

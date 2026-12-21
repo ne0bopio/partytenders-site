@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { BRAND_LOGO_ON_LIGHT } from "@/lib/brand";
+import { HeroGlasses } from "@/components/hero-glasses";
 
 function Diamond() {
   return <span className="diamond" aria-hidden="true" />;
@@ -7,7 +8,7 @@ function Diamond() {
 
 export function HeroLockup() {
   return (
-    <div className="lockup">
+    <>
       <p className="lk-top">
         New Jersey
         <Diamond />
@@ -16,20 +17,24 @@ export function HeroLockup() {
         South Florida
       </p>
       <p className="lk-role">Day Coordinator</p>
-      <h1 className="hero-logo-heading">
-        <span className="hero-logo-frame">
-          <Image
-            src={BRAND_LOGO_ON_LIGHT}
-            alt="PartyTenders. Your party, we tend."
-            fill
-            priority
-            unoptimized
-            sizes="(min-width: 1024px) 420px, 330px"
-            className="hero-logo"
-          />
-        </span>
-      </h1>
-    </div>
+      <div className="hero-orbit lockup">
+        <span className="hero-orbit-track" aria-hidden="true" />
+        <h1 className="hero-logo-heading">
+          <span className="hero-logo-frame">
+            <Image
+              src={BRAND_LOGO_ON_LIGHT}
+              alt="PartyTenders"
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 420px, 280px"
+              className="hero-logo"
+            />
+          </span>
+        </h1>
+        <HeroGlasses />
+      </div>
+    </>
   );
 }
 

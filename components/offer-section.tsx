@@ -74,15 +74,6 @@ export function OfferSection() {
             loading="lazy"
           />
         </figure>
-        <figure className="offer-still frame">
-          <Photo
-            src="/hero/still-720.webp"
-            alt="Espresso martini with a tan crema and three coffee beans"
-            objectPosition="50% 50%"
-            sizes="(min-width: 860px) 180px, 40vw"
-            loading="lazy"
-          />
-        </figure>
       </div>
     </section>
   );

@@ -105,7 +105,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .hdr[data-w="night"] .burger i, .hdr[data-w="cream"] .burger i, .hdr[data-w="team"] .burger i{ background:var(--wine) }
 .hdr[data-w="bar"] .burger i{ background:var(--white) }
 .hdr-mark{ padding:8px 4px; display:flex; align-items:center; text-decoration:none; opacity:0; transform:translateY(6px); transition:opacity .3s, transform .3s; }
-.hdr-mark img{ height:40px; width:auto }
+.hdr-mark img{ height:16px; width:auto }
 .hdr.show-mark .hdr-mark{ opacity:1; transform:none }
 .hdr-quote{ justify-self:end; position:relative }
 .hdr[data-w="cream"] .hdr-quote, .hdr[data-w="night"] .hdr-quote, .hdr[data-w="team"] .hdr-quote{ color:var(--wine); border-color:var(--wine); background:transparent }
@@ -151,14 +151,21 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   background:#FFFFFF;
   color:var(--ink);
 }
-.lockup{
-  position:relative; z-index:5; width:min(330px, 88vw); flex:none;
-  padding:18px 18px 8px;
+.hero-orbit{
+  --orbit-r: 148px;
+  position:relative; z-index:4;
+  width:min(420px, 94vw); height:min(420px, 94vw);
+  margin-top:8px;
 }
-.lockup::before{
-  content:""; position:absolute; inset:0 -22px 8px;
-  border:1px solid var(--line-strong); border-radius:50% 50% 46% 46% / 42% 42% 28% 28%;
+.hero-orbit-track{
+  position:absolute; inset:18px;
+  border:1px solid rgba(185,28,58,.22); border-radius:50%;
   pointer-events:none;
+}
+.hero-logo-heading{
+  position:absolute; z-index:3; left:50%; top:50%;
+  width:min(280px, 68%); margin:0;
+  transform:translate(-50%, -50%);
 }
 .lk-top{
   margin:0 0 8px; min-height:1.2em;
@@ -168,72 +175,72 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   margin:0 0 10px;
   font:600 11px/1 var(--fb); letter-spacing:.22em; text-transform:uppercase; color:var(--wine);
 }
-.hero-logo-heading{ margin:0 }
-.hero-logo-frame{ position:relative; display:block; width:100%; aspect-ratio:761.75 / 224; overflow:clip }
+.hero-logo-frame{ position:relative; display:block; width:100%; aspect-ratio:950.55 / 128.03; overflow:clip }
 .hero-logo-frame::after{ display:none }
 .hero-logo{ object-fit:contain }
 .diamond{
   display:inline-block; width:4px; height:4px; margin:0 12px 2px; vertical-align:middle;
   background:var(--wine); transform:rotate(45deg);
 }
-.hero-glasses{
-  list-style:none; margin:28px 0 0; padding:8px 8px 28px;
-  display:flex; justify-content:center; align-items:flex-end; gap:6px;
-  width:min(720px, 100%);
+.hero-orbit-spin{
+  list-style:none; margin:0; padding:0;
+  position:absolute; inset:0;
 }
-.hero-glasses li{ flex:1 1 0; max-width:108px }
-.hero-glasses li:nth-child(1), .hero-glasses li:nth-child(6){ transform:translateY(34px) }
-.hero-glasses li:nth-child(2), .hero-glasses li:nth-child(5){ transform:translateY(14px) }
+.hero-orbit-spin li{
+  position:absolute; left:50%; top:50%;
+  width:78px; height:108px; margin:-54px 0 0 -39px;
+  transform:rotate(calc(var(--i) * 60deg)) translateY(calc(var(--orbit-r) * -1)) rotate(calc(var(--i) * -60deg));
+}
+.hero-glass-upright{ width:100%; height:100% }
 .hero-glass{
-  width:100%; min-height:108px; padding:8px 4px 6px;
-  display:flex; flex-direction:column; align-items:center; gap:6px;
+  width:100%; height:100%; padding:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px;
   background:transparent; border:0; color:var(--wine); cursor:pointer;
-  transition:transform .18s var(--btn-ease), color .18s var(--btn-ease);
+  transition:transform .22s var(--btn-ease);
 }
 .hero-glass svg{
-  width:56px; height:76px; display:block;
-  fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+  width:46px; height:66px; display:block;
+  fill:none; stroke:currentColor; stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round;
 }
-.hero-glass .glass-fill{ fill:var(--blush); stroke:none; transition:fill .18s var(--btn-ease) }
+.hero-glass .glass-blush{ fill:rgba(252,232,236,.92); stroke:none }
+.hero-glass .glass-wine{ fill:rgba(185,28,58,.28); stroke:none }
+.hero-glass .glass-hair{ stroke-width:.7; opacity:.7 }
 .hero-glass span{
-  font:600 9px/1.2 var(--fb); letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
-  opacity:0; transform:translateY(4px); transition:opacity .18s var(--btn-ease), transform .18s var(--btn-ease);
+  font:600 9px/1.15 var(--fb); letter-spacing:.08em; text-transform:uppercase; color:var(--wine);
+  opacity:0; transform:translateY(3px); transition:opacity .18s var(--btn-ease), transform .18s var(--btn-ease);
 }
-.hero-glass:hover, .hero-glass:focus-visible{
-  transform:translateY(-8px) rotate(-4deg); color:var(--wine);
-}
-.hero-glass:hover .glass-fill, .hero-glass:focus-visible .glass-fill{ fill:#F6D5DC }
-.hero-glass:hover span, .hero-glass:focus-visible span{ opacity:1; transform:none; color:var(--wine) }
+.hero-glass:hover, .hero-glass:focus-visible{ transform:translateY(-6px) scale(1.08) }
+.hero-glass:hover .glass-wine, .hero-glass:focus-visible .glass-wine{ fill:rgba(185,28,58,.55) }
+.hero-glass:hover span, .hero-glass:focus-visible span{ opacity:1; transform:none }
 .hero-glass:focus-visible{ outline:2px solid var(--wine); outline-offset:3px }
-.hero-actions{ position:relative; z-index:5; flex:none; display:flex; flex-direction:column; align-items:center; margin-top:28px; width:auto; max-width:100% }
+.hero-actions{ position:relative; z-index:5; flex:none; display:flex; flex-direction:column; align-items:center; margin-top:8px; width:auto; max-width:100% }
+@media (prefers-reduced-motion:no-preference){
+  .hero-orbit-spin{ animation:hero-orbit 64s linear infinite }
+  .hero-glass-upright{ animation:hero-orbit-upright 64s linear infinite }
+  .hero-orbit:hover .hero-orbit-spin,
+  .hero-orbit:focus-within .hero-orbit-spin,
+  .hero-orbit:hover .hero-glass-upright,
+  .hero-orbit:focus-within .hero-glass-upright{ animation-play-state:paused }
+}
+@keyframes hero-orbit{ to{ transform:rotate(360deg) } }
+@keyframes hero-orbit-upright{ to{ transform:rotate(-360deg) } }
 @media (min-width:1024px){
   /* The glass is the piece that grows. The logo yields height so a laptop still fits the CTA. */
-  .hero{ padding:88px var(--gutter) 36px }
-  .lockup{ width:min(560px, 70vw) }
+  .hero{ padding:88px var(--gutter) 28px }
   .lk-top{ margin-bottom:8px; font-size:20px }
-  .lk-role{ margin-bottom:8px; font-size:12px; letter-spacing:.26em }
-  .hero-logo-heading{ width:min(100%, 460px); margin-inline:auto }
-  .hero-glasses{ margin-top:28px; width:min(780px, 82vw) }
-  .hero-glass svg{ width:64px; height:86px }
-  .hero-glass span{ font-size:11px }
-  .hero-actions{ margin-top:32px }
-  .hero-logo-frame::after{ display:none }
+  .lk-role{ margin-bottom:4px; font-size:12px; letter-spacing:.26em }
+  .hero-orbit{ --orbit-r: 214px; width:580px; height:560px }
+  .hero-logo-heading{ width:min(100%, 292px) }
+  .hero-glass svg{ width:54px; height:78px }
+  .hero-glass span{ font-size:10px }
+  .hero-actions{ margin-top:4px }
   .diamond{ margin:0 14px 3px }
 }
 @media (max-height:560px) and (orientation:landscape){
   .hero{ height:auto; min-height:680px }
 }
-@media (prefers-reduced-motion:no-preference){
-  .hero-logo-frame::after{ animation:brass-shimmer 5.4s 1.3s ease-in-out infinite }
-}
-@keyframes brass-shimmer{
-  0%, 58%{ transform:translateX(-130%) }
-  100%{ transform:translateX(130%) }
-}
-@media (prefers-reduced-motion:reduce), (scripting:none){
-  .hero .lockup, .hero .lockup *, .hero .hero-actions, .hero .hero-actions *{
-    animation:none !important; opacity:1 !important; transform:none !important; clip-path:none !important;
-  }
+@media (prefers-reduced-motion:reduce){
+  .hero-orbit-spin, .hero-glass-upright{ animation:none }
 }
 
 /* ---------- ticker ---------- */
@@ -266,11 +273,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .offer-line{ display:block; margin-top:6px; color:var(--muted); font:400 .95rem/1.4 var(--fb) }
 .offer-gallery{ position:relative; min-height:320px }
 .offer-main{ position:relative; margin:0; aspect-ratio:4/5; overflow:hidden; background:var(--white) }
-.offer-main img, .offer-still img{ object-fit:cover }
-.offer-still{
-  position:absolute; right:12px; bottom:12px; width:min(38%, 160px); margin:0;
-  aspect-ratio:3/4; overflow:hidden; background:#1A1214;
-}
+.offer-main img{ object-fit:cover }
 @media (min-width:860px){
   .offer{ grid-template-columns:minmax(0,420px) minmax(0,1fr); gap:var(--s-8) }
   .offer-gallery{ min-height:520px }
@@ -420,7 +423,9 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 .foot{ padding:calc(var(--section-y-m) + 12px) calc(var(--gutter-m) + 12px); text-align:center }
 .foot p{ margin:6px 0 }
 .foot a{ display:inline-block; padding:12px 6px; white-space:nowrap }
-.foot-mark{ font:var(--fdw) 2.4rem/1 var(--fd) !important; letter-spacing:var(--fdtrack); margin-bottom:16px !important }
+.foot-mark{ margin:0 0 10px !important }
+.foot-mark img{ display:block; width:min(280px, 72vw); height:auto; margin:0 auto }
+.foot-legal-name{ margin:0 0 12px !important; font:600 11px/1 var(--fb); letter-spacing:.18em; text-transform:uppercase }
 .foot-sm{ font-size:.85rem; opacity:.75; margin-top:18px !important }
 
 /* ---------- review switcher (preview only) ---------- */
@@ -457,21 +462,20 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   }
 }
 @media (max-width:767px){
-  .hero{ min-height:0; padding:84px 12px 36px; justify-content:flex-start }
+  .hero{ min-height:0; padding:76px 12px 24px; justify-content:flex-start }
   .lk-top{ font-size:15px }
-  .hero-glasses{ margin-top:16px; gap:0; padding-bottom:18px }
-  .hero-glasses li:nth-child(1), .hero-glasses li:nth-child(6){ transform:translateY(16px) }
-  .hero-glasses li:nth-child(2), .hero-glasses li:nth-child(5){ transform:translateY(6px) }
-  .hero-glass{ min-height:86px; padding:4px 0 }
-  .hero-glass svg{ width:40px; height:54px }
-  .hero-actions{ margin-top:22px }
-  .hero-glass span{ opacity:1; transform:none; font-size:9px; letter-spacing:.03em }
+  .hero-orbit{ --orbit-r: 150px; width:min(372px, 96vw); height:min(372px, 96vw); margin-top:4px }
+  .hero-logo-heading{ width:min(198px, 54%) }
+  .hero-orbit-spin li{ width:62px; height:86px; margin:-43px 0 0 -31px }
+  .hero-glass svg{ width:34px; height:48px }
+  .hero-actions{ margin-top:6px }
+  .hero-glass span{ font-size:8px; letter-spacing:.04em }
   .btn{ font-size:12px; padding:0 32px }
   .btn-primary{ min-width:240px; width:auto }
   .hdr .hdr-quote{
     min-height:40px; padding:0 14px; font-size:11px; letter-spacing:.14em; text-indent:.14em;
   }
-  .hdr-mark img{ height:32px }
+  .hdr-mark img{ height:13px }
   .hdr .hdr-quote::before{ content:""; position:absolute; inset:-4px 0 }
   .hdr-menu-label{
     position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -503,29 +507,13 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 .hub-area .diamond{ width:4px; height:4px; margin:0 10px 2px }
 .hub-card{
   container-type:inline-size;
-  position:relative; width:min(100%, 420px); margin-top:86px;
-  padding:86px 16px 16px;
+  position:relative; width:min(100%, 420px); margin-top:28px;
+  padding:28px 16px 16px;
   background:var(--white); color:var(--ink); border-radius:2px; text-align:center;
   box-shadow:0 0 0 1px var(--line-strong), 0 24px 48px rgba(36,36,41,.08);
 }
-.hub-seal{
-  position:absolute; z-index:1; left:50%; top:0; transform:translate(-50%, -46%);
-  width:112px; padding:8px 8px 4px; background:var(--white);
-}
-.hub-seal img{ width:100%; height:auto }
-.hub-title{
-  --n:13;
-  margin:0;
-  font-family:var(--fd); font-weight:var(--fdw); font-size:1.65rem;
-  font-size:min(calc((100cqi - 4px) / (var(--n) * var(--cw))), 2.45rem);
-  line-height:.95; letter-spacing:var(--fdtrack); text-transform:uppercase;
-}
-.hub-rule{
-  display:flex; align-items:center; justify-content:center; gap:8px;
-  width:min(168px, 64%); margin:14px auto 10px;
-}
-.hub-rule span{ flex:1; height:1px; background:var(--wine) }
-.hub-rule i{ width:5px; height:5px; background:var(--wine); transform:rotate(45deg) }
+.hub-title{ margin:0 0 12px }
+.hub-title img{ display:block; width:min(280px, 78%); height:auto; margin:0 auto }
 .hub-tag{ margin:0; font:italic var(--faw) 1.45rem/1.15 var(--fa); color:var(--wine) }
 .hub-summary{
   margin:12px auto 22px; max-width:34ch;
