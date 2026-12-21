@@ -1,3 +1,4 @@
+import { BarFilm } from "@/components/bar-film";
 import { EventCarousel } from "@/components/event-carousel";
 import { NeedLink } from "@/components/need-link";
 
@@ -10,11 +11,14 @@ export function EventsSection() {
         <span className="by">PartyTenders</span>
         Events
       </h2>
-      <EventCarousel />
+      <div className="events-portfolio">
+        <BarFilm />
+        <EventCarousel />
+      </div>
       <p className="ltext">
-        Bartenders, wait staff and catering, at the party. Add a custom package
-        with fresh juice, homemade syrups, garnish, ice and cups, or rent a
-        portable bar.
+        Our team pours, serves, and runs the bar at the event. Add a custom
+        package with fresh juice, homemade syrups, garnish, ice and cups, or
+        rent a portable bar.
       </p>
       <div className="links">
         <NeedLink href="#book" need="Bartenders">

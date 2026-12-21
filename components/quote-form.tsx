@@ -118,7 +118,7 @@ export function QuoteForm() {
   return (
     <form id="qform" noValidate onSubmit={onSubmit}>
       <fieldset>
-        <legend>What&apos;s the party?</legend>
+        <legend>What&apos;s the event?</legend>
         <div className="chips" data-name="party" data-single="">
           {PARTY_TYPES.map((option) => (
             <button
@@ -184,12 +184,12 @@ export function QuoteForm() {
         <div className="q-done" role="status">
           <p>
             {outcome === "saved"
-              ? "Danielle has this request. You can also text her the same note."
-              : `We couldn't file this from the site. Text Danielle at ${PHONE_DISPLAY}, or copy the note.`}
+              ? "PartyTenders has this request. You can also text the same note."
+              : `We couldn't file this from the site. Text PartyTenders at ${PHONE_DISPLAY}, or copy the note.`}
           </p>
           <p className="q-message">{draft.message}</p>
           <div className="q-actions">
-            <a href={draft.sms}>Text Danielle</a>
+            <a href={draft.sms}>Text PartyTenders</a>
             <button
               className="ghost"
               type="button"
@@ -207,7 +207,7 @@ export function QuoteForm() {
         </div>
       ) : null}
       <p className="q-note">
-        Or <a href={`sms:${PHONE_E164}`}>text Danielle directly</a>.
+        Or <a href={`sms:${PHONE_E164}`}>Text PartyTenders</a>.
       </p>
     </form>
   );

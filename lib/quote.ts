@@ -19,7 +19,7 @@ export const QUOTE_NEED_EVENT = "partytenders:need";
 
 export function buildQuoteMessage(request: QuoteRequest): string {
   const lines = [
-    "Hi Danielle, I would like a PartyTenders quote.",
+    "Hi PartyTenders, I would like a quote.",
     request.party.length ? `Event: ${request.party.join(", ")}` : "",
     request.services.length ? `Services: ${request.services.join(", ")}` : "",
     request.guests ? `Guests: ${request.guests}` : "",

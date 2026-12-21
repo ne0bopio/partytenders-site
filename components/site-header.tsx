@@ -7,7 +7,7 @@ import { PHONE_DISPLAY, PHONE_E164 } from "@/lib/site";
 
 const LINKS = [
   { href: "#events", label: "Events" },
-  { href: "#about", label: "About Danielle", small: true },
+  { href: "#about", label: "About PartyTenders", small: true },
   { href: "#fusion", label: "Fusion Mixology Cart", small: true },
   { href: "#book", label: "Request a quote", small: true },
 ] as const;

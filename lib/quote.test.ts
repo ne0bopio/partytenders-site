@@ -17,7 +17,7 @@ describe("buildQuoteMessage", () => {
     assert.equal(
       buildQuoteMessage(full),
       [
-        "Hi Danielle, I would like a PartyTenders quote.",
+        "Hi PartyTenders, I would like a quote.",
         "Event: Wedding",
         "Services: Bartenders, Servers",
         "Guests: 80",
@@ -40,7 +40,7 @@ describe("buildQuoteMessage", () => {
         name: "",
         contact: "",
       }),
-      "Hi Danielle, I would like a PartyTenders quote.",
+      "Hi PartyTenders, I would like a quote.",
     );
   });
 });
