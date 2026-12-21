@@ -636,6 +636,7 @@ export default function HeroOrbit3D({ className = "", planHref = "#book" }: {
     <style>{heroCSS}</style>
     <canvas aria-hidden="true" ref={canvas} />
     <div className="pt-title">
+      <p className="pt-location">New York · New Jersey · Florida</p>
       <h1 aria-label="PARTYTENDERS">
         <svg aria-hidden="true" viewBox="0 -83 952 92" fill="currentColor">
           {letters.map((d, i) => <path key={i} d={d} style={{ "--dx": (i - 5.5) * 4 + "px" } as CSSProperties} />)}
@@ -717,6 +718,9 @@ const heroCSS = `
 @media(max-width:699px){.pt-orbit{--pt-safe:76px}}
 .pt-orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pt-title{position:relative;top:calc(var(--pt-safe) / 2);text-align:center;pointer-events:none;width:min(54cqw,88svh)}
+.pt-location{margin:0 0 8px;color:rgba(185,28,58,.88);
+ font:600 clamp(10px,.68cqw,11px)/1 Arial,sans-serif;letter-spacing:.28em;text-indent:.28em;
+ text-transform:uppercase;white-space:nowrap}
 .pt-title h1{margin:0;line-height:1;color:inherit;clip-path:inset(0 -5%)}
 .pt-title h1 svg{display:block;width:100%;overflow:visible}
 .pt-title i{display:block;background:#b91c3a;transform:rotate(45deg)}
@@ -735,6 +739,7 @@ const heroCSS = `
  border-bottom:1px solid currentColor;white-space:nowrap}
 @container (max-width:699px){
  .pt-title{width:70cqw}
+ .pt-location{margin-bottom:6px;font-size:10px;letter-spacing:.22em;text-indent:.22em}
  .pt-rule{width:40%;margin:4cqw auto 3.5cqw}
  .pt-tagline{margin-bottom:5cqw}
  .pt-rule i{width:1.5cqw;height:1.5cqw;margin:0 2cqw}
