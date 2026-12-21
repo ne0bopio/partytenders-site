@@ -128,7 +128,7 @@ export function SiteHeader() {
         ref={headerRef}
         className={className}
         id="hdr"
-        data-w={open ? "night" : world}
+        data-w={open ? "bar" : world}
       >
         <button
           className="hdr-menu"
@@ -147,7 +147,7 @@ export function SiteHeader() {
         </button>
         <a className="hdr-mark" href="#top" aria-label="PartyTenders, back to top">
           <Image
-            src={!open && world === "cream" ? BRAND_MARK : BRAND_MARK_ON_DARK}
+            src={!open && world === "bar" ? BRAND_MARK_ON_DARK : BRAND_MARK}
             alt=""
             width={200}
             height={268}

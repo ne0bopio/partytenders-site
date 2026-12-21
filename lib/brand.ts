@@ -2,13 +2,13 @@
  * Deco Monogram: a PT ligature in a chamfered art-deco badge.
  * Drop a replacement into `public/brand/` using the same names.
  *
- * - `logo-full-light.svg` / `.png` — cream type for dark backgrounds.
+ * - `logo-full-light.svg` / `.png` — white type for wine backgrounds.
+ * - `logo-full.svg` / `.png` — wine and ink type for light backgrounds.
  *   The hero lockup uses the SVG.
- * - `logo-full.svg` / `.png` — night type for light backgrounds.
- * - `logo-mark-light.svg` / `.png` — cream PT badge for dark backgrounds.
- *   The header uses this on night.
- * - `logo-mark.svg` / `.png` — night badge for light backgrounds.
- *   The header uses this on cream.
+ * - `logo-mark-light.svg` / `.png` — white PT badge for wine backgrounds.
+ *   The header uses this on wine.
+ * - `logo-mark.svg` / `.png` — wine badge for light backgrounds.
+ *   The header uses this on white and blush.
  *
  * Favicons live in `public/` (`favicon.svg`, `favicon.ico`,
  * `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png`).

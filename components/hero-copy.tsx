@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { BRAND_LOGO_ON_DARK } from "@/lib/brand";
+import { BRAND_LOGO_ON_LIGHT } from "@/lib/brand";
 
 function Diamond() {
   return <span className="diamond" aria-hidden="true" />;
@@ -20,7 +20,7 @@ export function HeroLockup() {
         <h1 className="hero-logo-heading">
           <span className="hero-logo-frame">
             <Image
-              src={BRAND_LOGO_ON_DARK}
+              src={BRAND_LOGO_ON_LIGHT}
               alt="PartyTenders. Your party, we tend."
               fill
               priority

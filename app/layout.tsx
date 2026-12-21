@@ -72,7 +72,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#150B0E",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -82,9 +82,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-p="2"
       data-t="3"
       className={`${federo.variable} ${cormorant.variable} ${mulish.variable}`}
-      style={{ backgroundColor: "#150B0E" }}
+      style={{ backgroundColor: "#FFFFFF" }}
     >
-      <body style={{ backgroundColor: "#150B0E", color: "#F2E7D6", margin: 0 }}>{children}</body>
+      <body style={{ backgroundColor: "#FFFFFF", color: "#242429", margin: 0 }}>{children}</body>
     </html>
   );
 }

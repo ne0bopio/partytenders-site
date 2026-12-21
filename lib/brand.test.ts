@@ -13,22 +13,23 @@ function readBrand(file: string): string {
 }
 
 describe("draft logo assets", () => {
-  it("points the night hero at the cream lockup", () => {
-    assert.equal(BRAND_LOGO_ON_DARK, "/brand/logo-full-light.svg");
+  it("points the white hero at the wine lockup", () => {
+    assert.equal(BRAND_LOGO_ON_LIGHT, "/brand/logo-full.svg");
     assert.ok(BRAND_LOGO_ASPECT > 3);
-    const light = readBrand("logo-full-light.svg");
-    assert.match(light, /#F2E7D6/);
-    assert.match(light, /#D4AE69/);
-    assert.match(light, /Your party, we tend/);
-    assert.match(light, /id="mark-deco"/);
+    const lockup = readBrand("logo-full.svg");
+    assert.match(lockup, /#242429/);
+    assert.match(lockup, /#B91C3A/);
+    assert.match(lockup, /Your party, we tend/);
+    assert.match(lockup, /id="mark-deco"/);
     assert.ok(Math.abs(BRAND_LOGO_ASPECT - 761.75 / 224) < 0.001);
   });
 
-  it("keeps the night lockup and both marks", () => {
-    assert.equal(BRAND_LOGO_ON_LIGHT, "/brand/logo-full.svg");
+  it("keeps the wine lockup and both marks", () => {
+    assert.equal(BRAND_LOGO_ON_DARK, "/brand/logo-full-light.svg");
     assert.equal(BRAND_MARK, "/brand/logo-mark.svg");
-    assert.match(readBrand("logo-full.svg"), /#150B0E/);
+    assert.match(readBrand("logo-full-light.svg"), /#FFFFFF/);
     assert.match(readBrand("logo-mark.svg"), /id="mark-deco"/);
-    assert.match(readBrand("logo-mark-light.svg"), /#F2E7D6/);
+    assert.match(readBrand("logo-mark.svg"), /#B91C3A/);
+    assert.match(readBrand("logo-mark-light.svg"), /#FFFFFF/);
   });
 });
