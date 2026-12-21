@@ -29,7 +29,7 @@ export function socialHandle(url: string): string {
  */
 export const HUB_LINKS: readonly HubLink[] = [
   {
-    href: "/#quote",
+    href: "/#book",
     label: "Website",
     detail: "Book an event",
     icon: "site",

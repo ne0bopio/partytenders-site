@@ -16,7 +16,7 @@ describe("links hub", () => {
     assert.deepEqual(
       HUB_LINKS.map((link) => link.href),
       [
-        "/#quote",
+        "/#book",
         `tel:${PHONE_E164}`,
         INSTAGRAM_URL,
         FACEBOOK_URL,

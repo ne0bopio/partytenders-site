@@ -17,10 +17,10 @@ export function EventsSection() {
         portable bar.
       </p>
       <div className="links">
-        <NeedLink href="#quote" need="Bartenders">
+        <NeedLink href="#book" need="Bartenders">
           Ask about bartenders
         </NeedLink>
-        <NeedLink href="#quote" need="Custom package">
+        <NeedLink href="#book" need="Custom package">
           Ask about a custom package
         </NeedLink>
       </div>

@@ -9,7 +9,7 @@ const LINKS = [
   { href: "#events", label: "Events" },
   { href: "#about", label: "About Danielle", small: true },
   { href: "#fusion", label: "Fusion Mixology Cart", small: true },
-  { href: "#quote", label: "Request a quote", small: true },
+  { href: "#book", label: "Request a quote", small: true },
 ] as const;
 
 export function SiteHeader() {
@@ -154,7 +154,7 @@ export function SiteHeader() {
             unoptimized
           />
         </a>
-        <a className="btn btn-secondary btn-sm hdr-quote" href="#quote">
+        <a className="btn btn-secondary btn-sm hdr-quote" href="#book">
           Request a quote
         </a>
       </header>
