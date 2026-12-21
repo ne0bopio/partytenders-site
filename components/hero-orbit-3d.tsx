@@ -37,13 +37,13 @@ function ribbons(paths: Stroke[], viewport:T.Vector2) {
   ] as const) geometry.setAttribute(name,new T.Float32BufferAttribute(values,size));
   geometry.setIndex(index);
   const uniforms = {
-    viewport:{value:viewport}, strength:{value:1}, thickness:{value:1}, seconds:{value:0}
+    viewport:{value:viewport}, strength:{value:1}, thickness:{value:1}, feather:{value:.57}, seconds:{value:0}
   };
   const material = new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false, side:T.DoubleSide,
     vertexShader:`
       uniform vec2 viewport;
-      uniform float strength, thickness, seconds;
+      uniform float strength, thickness, feather, seconds;
       attribute vec3 prior,following;
       attribute vec4 pen;
       attribute float bubble;
@@ -64,18 +64,19 @@ function ribbons(paths: Stroke[], viewport:T.Vector2) {
         vec2 tangent=(b.xy/b.w-a.xy/a.w)*viewport;
         vec2 normal=vec2(-tangent.y,tangent.x)/max(length(tangent),.00001);
         float width=pen.y*thickness*(1.+.53*position.z);
-        stroke=vec2(pen.x*(.5*width+.72),.5*width);
+        stroke=vec2(pen.x*(.5*width+feather),.5*width);
         p.xy+=normal*stroke.x*2.*p.w/viewport;
         gl_Position=p;
         vec3 pigment=mix(vec3(36.,36.,41.),vec3(185.,28.,58.),pen.z)/255.;
-        vec3 muted=mix(vec3(.29,.235,.265),pigment,.39);
-        color=vec4(mix(muted,pigment,strength),pen.w*(.63+.37*strength)*visibility*(1.+.67*min(0.,position.z)));
+        vec3 muted=mix(vec3(.36,.245,.28),pigment,.43);
+        color=vec4(mix(muted,pigment,strength),pen.w*(.34+.66*strength)*visibility*(1.+.67*min(0.,position.z)));
       }`,
     fragmentShader:`
+      uniform float feather;
       varying vec4 color;
       varying vec2 stroke;
       void main() {
-        float coverage=1.-smoothstep(stroke.y-.57,stroke.y+.57,abs(stroke.x));
+        float coverage=1.-smoothstep(stroke.y-feather,stroke.y+feather,abs(stroke.x));
         gl_FragColor=vec4(color.rgb,coverage*color.a);
       }`
   });
@@ -275,11 +276,12 @@ function collection(scene: T.Scene) {
   const invisible = new T.MeshBasicMaterial({ visible:false });
   const drinks = names.map((name,i) => {
     const root = new T.Group(), body = new T.Group();
-    const light = { value:1 };
     const proxy = new T.Mesh(hit,invisible);
     const shadow = new T.Sprite(new T.SpriteMaterial({map:shadowMap,depthWrite:false}));
+    const halo = new T.Sprite(new T.SpriteMaterial({map:shadowMap,depthWrite:false}));
+    halo.renderOrder = -2;
     shadow.renderOrder = -1;
-    root.add(body,shadow,proxy);
+    root.add(body,shadow,halo,proxy);
     scene.add(root);
     const paths = sculpture(i);
     const outline = paths.flatMap(path => path.bubble<0 ? path.points : []);
@@ -287,10 +289,14 @@ function collection(scene: T.Scene) {
     const center = bounds.getCenter(new T.Vector3());
     for (const path of paths) for (const point of path.points) point.sub(center);
     bounds.translate(center.negate());
+    // Include both endpoints of the bubble rise in the fit, at all phases.
+    for (const path of paths) if (path.bubble >= 0) {
+      for (const v of path.points) outline.push(v, v.clone().setY(v.y+.46));
+    }
     const drawing = ribbons(paths,viewport);
     body.add(drawing);
     const extent = {cx:0,cy:0,centerDepth:1,up:0,down:0,left:0,right:0,fit:1};
-    return {name,root,body,proxy,shadow,bounds,light,paths,drawing,outline,extent,hover:0};
+    return {name,root,body,proxy,shadow,halo,bounds,focus:1,paths,drawing,outline,extent,hover:0};
   });
   return {drinks,shadowMap,viewport};
 }
@@ -327,7 +333,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
   const protectedAreas: T.Box2[] = [];
   const anchor = new T.Vector3();
   const projected2D = new T.Vector2(), projected = new T.Vector3();
-  let w = 0, h = 0, distance = 0, unit = 0, angle = 0, speed = 1, time = 0, active = -1;
+  let w = 0, h = 0, safeTop = 0, distance = 0, unit = 0, angle = 0, speed = 1, time = 0, active = -1;
   let inside = false, x = 0, y = 0, visible = true, frame = 0, last = 0, lost = false;
   const clamp = T.MathUtils.clamp;
   const damp = (k: number, dt: number) => 1 - Math.exp(-k * dt);
@@ -338,11 +344,12 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
   function resize() {
     w = host.clientWidth; h = host.clientHeight;
     if (!w || !h) return;
+    safeTop = parseFloat(getComputedStyle(host).getPropertyValue("--pt-safe"));
     const hostRect = host.getBoundingClientRect();
     protectedAreas.length = 0;
     for (const node of Array.from(host.querySelectorAll(".pt-title > *"))) {
       const r = node.getBoundingClientRect();
-      const halfWidth = r.width / 2;
+      const halfWidth = node.clientWidth / 2;
       protectedAreas.push(new T.Box2(
         new T.Vector2(-halfWidth, r.top - hostRect.top - h/2),
         new T.Vector2(halfWidth, r.bottom - hostRect.top - h/2)
@@ -355,7 +362,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    unit = Math.min(w < 700 ? w * .226 : w * .126, h * (w < 700 ? .105 : .2));
+    unit = .82 * Math.min(w < 700 ? w * .226 : w * .126, h * (w < 700 ? .105 : .2));
     viewport.set(w,h);
     const ratio = Math.min(Math.max(1.6, devicePixelRatio), 2, Math.sqrt(3200000 / (w * h)));
     if (renderer) {
@@ -389,18 +396,23 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
       time += dt;
     }
     const portrait = w < 700;
-    drinks.forEach(({root,proxy,light,hover}, i) => {
-      const t = (i / drinks.length + angle / tau + 1) % 1;
+    drinks.forEach((drink, i) => {
+      const {root,proxy,hover} = drink;
+      const phase = i / drinks.length + angle / tau;
+      // Ease through the distance and pick up speed on the near sweep.
+      const t = (phase - .12 * Math.sin(tau*(phase-(portrait ? 2 : 2.5)/9)) / tau + 1) % 1;
       const p = (portrait ? narrow : wide).getPoint(t,anchor);
-      const front = T.MathUtils.smoothstep(p.z,-1,.66);
-      light.value = Math.min(1, .02 + front*.98 + hover*.35);
+      const front = T.MathUtils.smoothstep(p.z,-1,.85);
+      drink.focus = T.MathUtils.lerp(T.MathUtils.smoothstep(p.z,-.92,.22),1,hover);
       const z = distance*(p.z*.264 + hover*.027);
       const q = 1-z/distance;
-      const side = portrait ? 1-T.MathUtils.smoothstep(Math.abs(p.y-.489),.064,.183) : 0;
-      const x = T.MathUtils.lerp(p.x,p.x<.5 ? .097 : .903,side);
-      root.position.set(((x-.5)*w+drift.x*unit*.024*p.z)*q,
-        ((.5-p.y)*h+drift.y*unit*.024*p.z)*q,z);
-      root.scale.setScalar(unit*(1-.565*side)*(1-(portrait ? .052 : .13)*(1-front)));
+      const side = portrait ? 1-T.MathUtils.smoothstep(Math.abs(p.y-.49),.065,.18) : 0;
+      const x = T.MathUtils.lerp(p.x,p.x<.5 ? .078 : .922,side);
+      const parallax = unit*.032*p.z*(.25+.75*front);
+      const lift = unit*.055*front*Math.sin(tau*t*2);
+      root.position.set(((x-.5)*w+drift.x*parallax)*q,
+        (h/2-safeTop-p.y*(h-safeTop)+drift.y*parallax+lift)*q,z);
+      root.scale.setScalar(unit*(1-.54*side)*(1-(portrait ? .052 : .13)*(1-front)));
       proxy.scale.set(.61,.8,.56);
     });
     scene.updateMatrixWorld();
@@ -427,7 +439,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
     }
     ctx?.clearRect(0, 0, w, h);
     drinks.forEach((drink, i) => {
-      const { root, body, shadow } = drink;
+      const { root, body, shadow, halo, focus } = drink;
       drink.hover += ((active === i && !still ? 1 : 0) - drink.hover) * (still ? 1 : damp(9, dt));
       const t = drink.hover;
       body.position.set(0, .078 * t, 0);
@@ -436,11 +448,17 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
       const lean = [.122,-.13,.12,-.1,.113,-.137,.12,-.095,-.138][i];
       body.rotation.set(.30 + pitch + drift.y*.038,
         Math.atan2(-root.position.x,distance-root.position.z)+.129*Math.sin(i*2.16+angle)+drift.x*.1,
-        lean*(1+.65*t)+.045*Math.sin(i+angle*2));
+        lean*(.75+.4*focus+.65*t)+(.018+.055*focus)*Math.sin(i+angle*2));
       body.scale.setScalar(1+.09*t);
-      const shade = 1 - drink.light.value;
-      shadow.scale.set(.98+shade*.42,.125+shade*.145,1);
-      shadow.material.opacity = (.48+shade*.26)*(1-.5*t);
+      const haze = 1 - focus;
+      shadow.scale.set(.82+haze*.34,.105+haze*.18,1);
+      shadow.material.opacity = (.4+haze*.14)*(1-.5*t);
+      halo.scale.set(1.42*haze,1.68*haze,1);
+      halo.position.y = body.position.y;
+      halo.material.opacity = .26*haze;
+      halo.visible = haze > 0;
+      const feather = .57 + haze*(portrait ? 1.42 : 2.35);
+      drink.drawing.material.uniforms.feather.value = feather;
       // Fit using the actual support vertices instead of the corners of a
       // rotated box. This leaves room for wide rims and slanted garnishes.
       body.updateWorldMatrix(true,false);
@@ -458,9 +476,19 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
         left = Math.max(left,-dx); right = Math.max(right,dx);
         up = Math.max(up,dy); down = Math.max(down,-dy);
       }
-      const pad = portrait ? 7 : 20;
-      let fit = Math.min(1, (w*.451+cx)/left, (w*.451-cx)/right,
-        (h*.461+cy)/up, (h*.461-cy)/down);
+      // Both sprites are camera-facing. Fit their entire quads along
+      // with the centerlines, then reserve screen pixels for the pen.
+      const size = root.scale.x / centerDepth;
+      shadow.position.y = -(down / size + .024 + .083*t);
+      const halfSpan = size*Math.max(shadow.scale.x,halo.scale.x)/2;
+      left = Math.max(left,halfSpan); right = Math.max(right,halfSpan);
+      up = Math.max(up,size*halo.scale.y/2);
+      down = Math.max(size*(shadow.scale.y/2-shadow.position.y),size*halo.scale.y/2);
+      const ink = feather + 2.1 * Math.min(2.55,.63+size*.006+.26*focus+.14*t) + 1;
+      const pad = ink + (portrait ? 5 : 18);
+      const edge = ink + (portrait ? 6 : 24);
+      let fit = Math.min(1, (w/2+cx-edge)/left, (w/2-cx-edge)/right,
+        (h/2+cy-safeTop-ink)/up, (h/2-cy-edge)/down);
       for(const area of protectedAreas) {
         const sx = Math.max((cx-area.max.x-pad)/left, (area.min.x-cx-pad)/right);
         const sy = Math.max((cy-area.max.y-pad)/up, (area.min.y-cy-pad)/down);
@@ -480,14 +508,15 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
       a.fit*=k; b.fit*=k;
     }
     drinks.forEach((drink,i) => {
-      const {root,body,shadow,bounds,drawing,paths,hover:t}=drink;
-      const {cx,cy,centerDepth,left,right,down,fit}=drink.extent;
+      const {root,body,shadow,halo,bounds,drawing,paths,hover:t}=drink;
+      const {cx,cy,centerDepth,left,right,fit}=drink.extent;
       body.scale.multiplyScalar(fit);
       shadow.scale.multiplyScalar(fit);
-      shadow.position.set(.042,body.position.y-(down * fit * centerDepth / root.scale.x + .026 + .083*t),0);
+      shadow.position.y = body.position.y + shadow.position.y*fit;
+      halo.scale.multiplyScalar(fit);
       const px = w/2 + cx, py = h/2 + cy;
       const size = root.scale.x / centerDepth;
-      const strength = drink.light.value;
+      const strength = drink.focus;
       const thickness = Math.min(2.55,.63+size*fit*.006+.26*strength+.14*t);
       const uniforms = drawing.material.uniforms;
       uniforms.strength.value=strength;
@@ -495,9 +524,11 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
       uniforms.seconds.value=time;
       if(ctx) {
         ctx.save();
-        const sw=size*shadow.scale.x,sh=size*shadow.scale.y;
-        ctx.globalAlpha=shadow.material.opacity;
-        ctx.drawImage(shadowMap.image,px-sw/2,py+size*(body.position.y-shadow.position.y)-sh/2,sw,sh);
+        for (const sprite of [halo,shadow]) if (sprite.visible) {
+          const sw=size*sprite.scale.x,sh=size*sprite.scale.y;
+          ctx.globalAlpha=sprite.material.opacity;
+          ctx.drawImage(shadowMap.image,px-sw/2,py+size*(body.position.y-sprite.position.y)-sh/2,sw,sh);
+        }
         ctx.lineJoin="round";
         body.updateWorldMatrix(true,false);
         for(const line of paths) {
@@ -511,8 +542,9 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
             ctx.lineTo((1+projected.x)*w/2,(1-projected.y)*h/2);
           }
           ctx.strokeStyle=line.tone===wine ? "#b91c3a" : "#242429";
-          ctx.lineWidth=line.weight*thickness;
-          ctx.globalAlpha=line.alpha*(.51+.49*strength)*(id<0 ? 1 : Math.sin(phase*Math.PI));
+          ctx.lineWidth=line.weight*thickness+(1-strength)*.65;
+          ctx.filter=strength===1 ? "none" : `blur(${(1-strength)*.95}px)`;
+          ctx.globalAlpha=line.alpha*(.38+.62*strength)*(id<0 ? 1 : Math.sin(phase*Math.PI));
           ctx.stroke();
         }
         ctx.restore();
@@ -527,7 +559,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
           [px-lw/2, py - offset * (bounds.max.y + .10) - lh - 6]
         ];
         const lo = Math.max(8, 8 - rect.left), hi = Math.min(w,innerWidth-rect.left)-lw-8;
-        const top = Math.max(8, 8 - rect.top), bottom = Math.min(h,innerHeight-rect.top)-lh-8;
+        const top = Math.max(safeTop, safeTop - rect.top), bottom = Math.min(h,innerHeight-rect.top)-lh-8;
         const [lx,ly] = positions.find(([x,y]) =>
           x >= lo && x <= hi && y >= top && y <= bottom &&
           drinks.every((other,j) => {
@@ -594,7 +626,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
   };
 }
 
-export default function HeroOrbit3D({ className = "", planHref = "#service" }: {
+export default function HeroOrbit3D({ className = "", planHref = "#book" }: {
   className?: string; planHref?: string;
 }) {
   const host = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null);
@@ -632,7 +664,7 @@ export function LineIcon({ icon }: { icon: keyof typeof paths }) {
   </svg>;
 }
 
-export function Pillars() {
+function Pillars() {
   return <ul className="pt-pillars">
     <li><LineIcon icon="shield" />Fully insured</li>
     <li><LineIcon icon="coupe" />Bartenders</li>
@@ -681,17 +713,18 @@ export function ServiceThreshold({ children }: { children?: ReactNode }) {
 const heroCSS = `
 .pt-orbit{position:relative;isolation:isolate;display:grid;place-items:center;
  width:100%;height:var(--pt-height,100svh);min-height:360px;background:#fff;
- color:#b91c3a;container-type:inline-size}
+ color:#b91c3a;container-type:inline-size;--pt-safe:84px}
+@media(max-width:699px){.pt-orbit{--pt-safe:76px}}
 .pt-orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pt-title{position:relative;text-align:center;pointer-events:none;width:min(54cqw,88svh)}
+.pt-title{position:relative;top:calc(var(--pt-safe) / 2);text-align:center;pointer-events:none;width:min(54cqw,88svh)}
 .pt-title h1{margin:0;line-height:1;color:inherit;clip-path:inset(0 -5%)}
 .pt-title h1 svg{display:block;width:100%;overflow:visible}
 .pt-title i{display:block;background:#b91c3a;transform:rotate(45deg)}
-.pt-rule{display:flex;align-items:center;justify-content:center;margin:min(1.35cqw,2.25svh) auto min(1.15cqw,1.7svh);width:32%}
+.pt-rule{display:flex;align-items:center;justify-content:center;margin:min(1.35cqw,2.25svh) auto min(1.3cqw,2svh);width:32%}
 .pt-rule i{width:min(.74cqw,11px);height:min(.74cqw,11px);margin:0 .84cqw}
 .pt-rule:before,.pt-rule:after{content:"";height:1px;flex:1;background:currentColor}
-.pt-tagline{margin:0 0 min(1.7cqw,2.5svh);color:#242429;
- font:italic 500 clamp(15px,1.28cqw,22px)/1.15 var(--fa),Georgia,serif;letter-spacing:.045em}
+.pt-tagline{width:fit-content;margin:0 auto min(1.85cqw,3svh);color:#242429;
+ font:italic clamp(22px,2.1cqw,38px)/1.15 var(--pt-display,"Times New Roman",serif)}
 .pt-title a{display:inline-flex;align-items:center;gap:23px;padding:0 16px 0 28px;min-height:54px;
  font:600 clamp(11px,.86cqw,15px)/1 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;
  background:#b91c3a;color:white;text-decoration:none;pointer-events:auto;transition:background .3s}
@@ -702,9 +735,9 @@ const heroCSS = `
  border-bottom:1px solid currentColor;white-space:nowrap}
 @container (max-width:699px){
  .pt-title{width:70cqw}
- .pt-rule{width:40%;margin:3.2cqw auto 2.4cqw}
+ .pt-rule{width:40%;margin:4cqw auto 3.5cqw}
+ .pt-tagline{margin-bottom:5cqw}
  .pt-rule i{width:1.5cqw;height:1.5cqw;margin:0 2cqw}
- .pt-tagline{margin-bottom:4.2cqw;font-size:clamp(14px,4.1cqw,18px)}
  .pt-title a{min-height:46px;font-size:10.5px;gap:16px;padding:0 12px 0 20px}
  .pt-title a span{width:24px;height:24px}
 }
@@ -736,13 +769,12 @@ const serviceCSS = `
  gap:20px;padding:10px 0;font:600 clamp(12px,.96vw,16px)/1.4 Arial,sans-serif;
  text-transform:uppercase;letter-spacing:.19em}
 .pt-pillars li+li{border-left:1px solid #b91c3a4d}
-.pt-pillars svg{color:#b91c3a;width:36px;height:36px}
-.pt-pillars path{vector-effect:non-scaling-stroke}
+.pt-pillars svg{color:#b91c3a;width:20px;height:20px}
+.pt-pillars path{vector-effect:non-scaling-stroke;stroke-width:1.25}
 @media(max-width:699px){
  .pt-pillars{display:block;padding:0;max-width:310px}
  .pt-pillars li{flex-direction:row;justify-content:flex-start;padding:24px 12%;gap:28px}
  .pt-pillars li+li{border:0;border-top:1px solid #b91c3a4d}
- .pt-pillars svg{width:28px;height:28px}
  .pt-service h2{margin-bottom:36px}
 }
 @media(prefers-reduced-motion:no-preference){
