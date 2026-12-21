@@ -47,8 +47,9 @@ function Arrow({ dir }: { dir: "prev" | "next" }) {
         d="M14.5 5.5 L8 12 l6.5 6.5"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="square"
+        strokeLinejoin="miter"
       />
     </svg>
   );

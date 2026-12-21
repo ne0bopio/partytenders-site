@@ -7,7 +7,7 @@ export function PageMotion() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const nodes = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-    const hero = document.querySelector<HTMLElement>(".hero");
+    const hero = document.querySelector<HTMLElement>(".pt-orbit");
 
     if (reduce) {
       nodes.forEach((node) => node.classList.add("is-in"));

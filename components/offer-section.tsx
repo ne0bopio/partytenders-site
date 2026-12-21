@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { LineIcon, ServiceThreshold } from "@/components/hero-orbit-3d";
 import { Photo } from "@/components/photo";
 
 const PILLARS = [
   {
     id: "insured",
     title: "Fully Insured",
-    line: "Coverage for every event",
+    icon: "shield",
     photo: {
       src: "/fotos/venue-flores.jpg",
       alt: "Wine on ice at a ballroom wedding under a ceiling of flowers",
@@ -17,7 +18,7 @@ const PILLARS = [
   {
     id: "bartenders",
     title: "Bartenders",
-    line: "Service behind the bar",
+    icon: "coupe",
     photo: {
       src: "/fotos/pour.jpg",
       alt: "A bartender pouring champagne before a reception",
@@ -27,7 +28,7 @@ const PILLARS = [
   {
     id: "wait",
     title: "Wait Staff",
-    line: "Service on the floor",
+    icon: "cloche",
     photo: {
       src: "/fotos/fiesta-bar.jpg",
       alt: "A bartender beside a PartyTenders bar set for a backyard party",
@@ -41,40 +42,33 @@ export function OfferSection() {
   const current = PILLARS.find((pillar) => pillar.id === active) ?? PILLARS[1];
 
   return (
-    <section className="offer w-cream" id="offer" data-world="cream" data-reveal aria-labelledby="offer-title">
-      <div className="offer-copy">
-        <p className="by reveal" id="offer-title" style={{ ["--d" as string]: "0s" }}>
-          The service
-        </p>
-        <ul className="offer-list">
-          {PILLARS.map((pillar, index) => (
-            <li className="reveal" key={pillar.id} style={{ ["--d" as string]: `${0.08 + index * 0.06}s` }}>
-              <button
-                type="button"
-                className={pillar.id === active ? "offer-pillar is-active" : "offer-pillar"}
-                aria-pressed={pillar.id === active}
-                onMouseEnter={() => setActive(pillar.id)}
-                onFocus={() => setActive(pillar.id)}
-                onClick={() => setActive(pillar.id)}
-              >
-                <span className="offer-title">{pillar.title}</span>
-                <span className="offer-line">{pillar.line}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="offer-gallery">
-        <figure className="offer-main frame reveal-mask reveal" style={{ ["--d" as string]: "0.12s" }}>
-          <Photo
-            src={current.photo.src}
-            alt={current.photo.alt}
-            objectPosition={current.photo.objectPosition}
-            sizes="(min-width: 860px) 520px, 92vw"
-            loading="lazy"
-          />
-        </figure>
-      </div>
-    </section>
+    <ServiceThreshold>
+      <ul className="pt-pillars">
+        {PILLARS.map((pillar) => (
+          <li key={pillar.id}>
+            <button
+              type="button"
+              className={pillar.id === active ? "pt-pillar is-active" : "pt-pillar"}
+              aria-pressed={pillar.id === active}
+              onMouseEnter={() => setActive(pillar.id)}
+              onFocus={() => setActive(pillar.id)}
+              onClick={() => setActive(pillar.id)}
+            >
+              <LineIcon icon={pillar.icon} />
+              {pillar.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <figure className="offer-main frame">
+        <Photo
+          src={current.photo.src}
+          alt={current.photo.alt}
+          objectPosition={current.photo.objectPosition}
+          sizes="(min-width: 860px) 720px, 88vw"
+          loading="lazy"
+        />
+      </figure>
+    </ServiceThreshold>
   );
 }

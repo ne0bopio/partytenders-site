@@ -1,10 +1,5 @@
-import { HeroActions, HeroLockup } from "@/components/hero-copy";
+import HeroOrbit3D from "@/components/hero-orbit-3d";
 
 export function Hero() {
-  return (
-    <section className="hero w-night" data-world="night">
-      <HeroLockup />
-      <HeroActions />
-    </section>
-  );
+  return <HeroOrbit3D planHref="#book" />;
 }
