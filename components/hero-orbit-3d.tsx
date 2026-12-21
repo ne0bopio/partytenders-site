@@ -380,7 +380,7 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
       new THREE.MeshBasicMaterial({ color: "#B91C3A", transparent: true, opacity: 0.28 }),
     );
     ring.rotation.x = Math.PI / 2.15;
-    ring.scale.set(1.12, 1.12, 1);
+    ring.scale.set(1.22, 1.05, 1);
     ring.position.y = 0.2;
     scene.add(ring);
 
@@ -445,12 +445,12 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
 
       drinks.forEach((drink, index) => {
         const angle = orbit + (index / drinks.length) * Math.PI * 2;
-        const radiusX = host.clientWidth < 520 ? 1.55 : 2.05;
-        const radiusZ = host.clientWidth < 520 ? 1.2 : 1.55;
+        const radiusX = host.clientWidth < 520 ? 1.64 : 2.28;
+        const radiusZ = host.clientWidth < 520 ? 1.22 : 1.55;
         drink.position.x = Math.cos(angle) * radiusX;
         drink.position.z = Math.sin(angle) * radiusZ;
         const depth = (drink.position.z + radiusZ) / (radiusZ * 2);
-        const base = (host.clientWidth < 520 ? 0.56 : 0.74) + depth * 0.14;
+        const base = (host.clientWidth < 520 ? 0.46 : 0.62) + depth * 0.12;
         const lift = drink === hovered ? 0.16 : 0;
         drink.position.y = lift;
         drink.scale.setScalar(drink === hovered ? base * 1.08 : base);
@@ -468,10 +468,12 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
       });
 
       if (hovered) {
-        const projected = hovered.position.clone().project(camera);
+        const projected = hovered.position.clone();
+        projected.y += 0.08;
+        projected.project(camera);
         setLabelPos({
           x: (projected.x * 0.5 + 0.5) * host.clientWidth,
-          y: (-projected.y * 0.5 + 0.5) * host.clientHeight + 46,
+          y: (-projected.y * 0.5 + 0.5) * host.clientHeight + 18,
         });
       }
 
