@@ -1,8 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { LineIcon, ServiceThreshold } from "@/components/hero-orbit-3d";
+import {
+  LineIcon,
+  ServiceThreshold,
+} from "@/components/hero-orbit-3d";
 import { Photo } from "@/components/photo";
+
+const PORTRAIT_SIZES = [
+  "(min-width: 1296px) 282px",
+  "(min-width: 1024px) calc(25vw - 42px)",
+  "(min-width: 768px) calc(25vw - 31px)",
+  "(min-width: 340px) 300px",
+  "calc(100vw - 40px)",
+].join(", ");
+
+const LANDSCAPE_SIZES = [
+  "(min-width: 1296px) 894px",
+  "(min-width: 1024px) calc(75vw - 78px)",
+  "(min-width: 768px) calc(75vw - 53px)",
+  "calc(100vw - 40px)",
+].join(", ");
 
 const PILLARS = [
   {
@@ -33,7 +51,7 @@ const STILLS = [
     caption: "Signature pour",
     shape: "portrait",
     objectPosition: "50% 18%",
-    sizes: "(min-width: 860px) 380px, 88vw",
+    sizes: PORTRAIT_SIZES,
   },
   {
     id: "serve",
@@ -42,7 +60,7 @@ const STILLS = [
     caption: "Guest service",
     shape: "landscape",
     objectPosition: "50% 20%",
-    sizes: "(min-width: 860px) 640px, 88vw",
+    sizes: LANDSCAPE_SIZES,
   },
   {
     id: "wait",
@@ -51,7 +69,7 @@ const STILLS = [
     caption: "Wait staff & table styling",
     shape: "landscape",
     objectPosition: "46% 18%",
-    sizes: "(min-width: 860px) 640px, 88vw",
+    sizes: LANDSCAPE_SIZES,
   },
   {
     id: "night",
@@ -60,66 +78,87 @@ const STILLS = [
     caption: "Evening bar · NY · NJ · FL",
     shape: "portrait",
     objectPosition: "50% 22%",
-    sizes: "(min-width: 860px) 380px, 88vw",
+    sizes: PORTRAIT_SIZES,
   },
 ] as const;
 
+type PillarId = (typeof PILLARS)[number]["id"];
+
 export function OfferSection() {
-  const [active, setActive] = useState<(typeof PILLARS)[number]["id"]>("bartenders");
-  const current = PILLARS.find((pillar) => pillar.id === active) ?? PILLARS[1];
+  const [active, setActive] = useState<PillarId>("bartenders");
+
+  const current =
+    PILLARS.find((pillar) => pillar.id === active) ?? PILLARS[1];
 
   return (
     <ServiceThreshold>
-      <div className="pt-service-motif" aria-hidden="true">
-        <svg viewBox="0 0 240 160" fill="none">
-          <path d="M28 28h184L120 108z" />
-          <path d="M120 108v28" />
-          <path d="M86 136h68" />
-          <path d="M52 52h136" />
-          <path d="M168 52l28-28" />
-        </svg>
-      </div>
-      <div className="pt-service-rule" aria-hidden="true">
-        <i />
-      </div>
-      <ul className="pt-pillars">
-        {PILLARS.map((pillar) => (
-          <li key={pillar.id}>
-            <button
-              type="button"
-              className={pillar.id === active ? "pt-pillar is-active" : "pt-pillar"}
-              aria-pressed={pillar.id === active}
-              onMouseEnter={() => setActive(pillar.id)}
-              onFocus={() => setActive(pillar.id)}
-              onClick={() => setActive(pillar.id)}
-            >
-              <LineIcon icon={pillar.icon} />
-              {pillar.title}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <div className="pt-gallery">
-        {STILLS.map((still) => {
-          const lit = current.stills.some((id) => id === still.id);
-          return (
-            <figure
-              key={still.id}
-              className={`pt-still pt-still-${still.shape} pt-still-${still.id}${lit ? " is-lit" : ""}`}
-            >
-              <div className="pt-still-frame">
-                <Photo
-                  src={still.src}
-                  alt={still.alt}
-                  objectPosition={still.objectPosition}
-                  sizes={still.sizes}
-                  loading="lazy"
-                />
-              </div>
-              <figcaption>{still.caption}</figcaption>
-            </figure>
-          );
-        })}
+      <div className="pt-service-inner">
+        <div className="pt-service-rule" aria-hidden="true">
+          <i />
+        </div>
+
+        <ul className="pt-pillars" aria-label="Our service">
+          {PILLARS.map((pillar) => {
+            const selected = pillar.id === active;
+
+            return (
+              <li key={pillar.id}>
+                <button
+                  type="button"
+                  className={
+                    selected
+                      ? "pt-pillar is-active"
+                      : "pt-pillar"
+                  }
+                  aria-pressed={selected}
+                  aria-controls="service-gallery"
+                  onMouseEnter={() => setActive(pillar.id)}
+                  onFocus={() => setActive(pillar.id)}
+                  onClick={() => setActive(pillar.id)}
+                >
+                  <LineIcon icon={pillar.icon} />
+                  <span>{pillar.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="pt-gallery" id="service-gallery">
+          {STILLS.map((still) => {
+            const lit = current.stills.some(
+              (id) => id === still.id,
+            );
+
+            return (
+              <figure
+                key={still.id}
+                className={[
+                  "pt-still",
+                  `pt-still-${still.shape}`,
+                  `pt-still-${still.id}`,
+                  lit ? "is-lit" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <div className="pt-still-frame">
+                  <Photo
+                    src={still.src}
+                    alt={still.alt}
+                    objectPosition={still.objectPosition}
+                    sizes={still.sizes}
+                    loading="lazy"
+                  />
+                </div>
+
+                <figcaption>
+                  <span>{still.caption}</span>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
       </div>
     </ServiceThreshold>
   );

@@ -703,12 +703,28 @@ export function ServiceThreshold({ children }: { children?: ReactNode }) {
       reduced.removeEventListener("change", request);
     };
   }, []);
-  return <section id="offer" className="pt-service" ref={node} data-world="cream">
-    <style>{serviceCSS}</style>
-    <div className="pt-vault" aria-hidden="true"><b /></div>
-    <h2><span>THE</span> <em>SERVICE</em></h2>
-    {children ?? <Pillars />}
-  </section>;
+  return (
+    <section
+      id="offer"
+      className="pt-service"
+      ref={node}
+      data-world="cream"
+      aria-labelledby="service-title"
+    >
+      <style>{serviceCSS}</style>
+
+      <div className="pt-vault" aria-hidden="true">
+        <b />
+      </div>
+
+      <h2 id="service-title">
+        <span>THE</span>{" "}
+        <em>Service</em>
+      </h2>
+
+      {children ?? <Pillars />}
+    </section>
+  );
 }
 
 const heroCSS = `
@@ -756,37 +772,112 @@ const heroCSS = `
 }`;
 
 const serviceCSS = `
-.pt-service{min-height:100svh;box-sizing:border-box;position:relative;isolation:isolate;color:#242429;
- padding:clamp(96px,15svh,220px) 6% 10vh;display:flow-root;background:#fff;overflow:clip}
-.pt-vault{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.pt-vault:before,.pt-vault:after,.pt-vault b{content:"";position:absolute;
- top:0;bottom:0;left:50%;transform:translateX(-50%);width:var(--span,154%);background:#fce8ec;
- border-radius:50% 50% 0 0 / var(--arch,0) var(--arch,0) 0 0}
-.pt-vault:after,.pt-vault b{background:none;border:1px solid #b91c3a;border-bottom:none;
- opacity:calc(var(--line,0) * .54)}
-.pt-vault b{top:10px;width:calc(var(--span,154%) - 20px);opacity:calc(var(--line,0) * .27)}
-.pt-service h2{font-family:var(--pt-display,"Times New Roman",serif);margin:0 0 .56em;text-align:center;font-size:clamp(39px,7.5vw,142px);
- font-weight:400;line-height:1.1;letter-spacing:-.035em;overflow:hidden}
-.pt-service h2 em{color:#b91c3a}
-.pt-pillars{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto;
- max-width:1040px;padding:2.4rem 0;border-block:1px solid #b91c3a4d;text-align:center}
-.pt-pillars li{display:flex;align-items:center;justify-content:center;flex-direction:column;
- gap:20px;padding:10px 0;font:600 clamp(12px,.96vw,16px)/1.4 Arial,sans-serif;
- text-transform:uppercase;letter-spacing:.19em}
-.pt-pillars li+li{border-left:1px solid #b91c3a4d}
-.pt-pillars svg{color:#b91c3a;width:20px;height:20px}
-.pt-pillars path{vector-effect:non-scaling-stroke;stroke-width:1.25}
-@media(max-width:699px){
- .pt-pillars{display:block;padding:0;max-width:310px}
- .pt-pillars li{flex-direction:row;justify-content:flex-start;padding:24px 12%;gap:28px}
- .pt-pillars li+li{border:0;border-top:1px solid #b91c3a4d}
- .pt-service h2{margin-bottom:36px}
+.pt-service{
+  position:relative;
+  isolation:isolate;
+  display:flow-root;
+  box-sizing:border-box;
+  overflow:clip;
+  min-height:100svh;
+  padding:80px 20px 72px;
+  background:var(--white);
+  color:var(--ink);
+  --line:0;
 }
+
+.pt-vault{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+.pt-vault::before,
+.pt-vault::after,
+.pt-vault b{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:var(--span,154%);
+  background:var(--blush);
+  border-radius:
+    50% 50% 0 0 /
+    var(--arch,0) var(--arch,0) 0 0;
+}
+
+.pt-vault::after,
+.pt-vault b{
+  background:none;
+  border:1px solid var(--wine);
+  border-bottom:none;
+  opacity:calc(var(--line,0) * .54);
+}
+
+.pt-vault b{
+  top:10px;
+  width:calc(var(--span,154%) - 20px);
+  opacity:calc(var(--line,0) * .27);
+}
+
+.pt-service h2{
+  margin:0;
+  text-align:center;
+  color:var(--ink);
+  font:400 clamp(40px,12.3vw,52px)/1.08 var(--fd);
+  letter-spacing:.015em;
+  font-synthesis:none;
+  overflow:visible;
+}
+
+.pt-service h2 span,
+.pt-service h2 em{
+  display:inline-block;
+  vertical-align:baseline;
+}
+
+.pt-service h2 em{
+  color:var(--wine);
+  font:italic 500 1em/1.08 var(--fa);
+  letter-spacing:0;
+}
+
+@media(min-width:768px){
+  .pt-service{
+    padding:96px 32px 88px;
+  }
+
+  .pt-service h2{
+    font-size:clamp(60px,7.8vw,72px);
+  }
+}
+
+@media(min-width:1024px){
+  .pt-service{
+    padding:
+      clamp(104px,13svh,144px)
+      48px
+      112px;
+  }
+
+  .pt-service h2{
+    font-size:clamp(72px,6.25vw,80px);
+  }
+}
+
 @media(prefers-reduced-motion:no-preference){
- .pt-service h2 span,.pt-service h2 em{display:inline-block;
- transform:translateY(calc((1 - var(--reveal,1)) * 105%))}
- .pt-service h2 em{transform:translateY(calc((1 - var(--reveal,1)) * 145%))}
-}`;
+  .pt-service h2 span,
+  .pt-service h2 em{
+    opacity:var(--reveal,1);
+    transform:translateY(
+      calc((1 - var(--reveal,1)) * 12px)
+    );
+  }
+}
+`;
 
 // Federo outlines from the official PartyTenders editorial wordmark.
 const letters = ['M19.87 -19.09V0.0H9.18V-72.61H27.34Q35.01 -72.61 40.48 -71.31Q45.95 -70.02 49.66 -67.87Q53.37 -65.72 55.62 -62.92Q57.86 -60.11 59.03 -57.1Q60.21 -54.1 60.57 -51.1Q60.94 -48.1 60.94 -45.51Q60.94 -42.97 60.52 -40.01Q60.11 -37.06 58.86 -34.13Q57.62 -31.2 55.35 -28.49Q53.08 -25.78 49.34 -23.68Q45.61 -21.58 40.21 -20.34Q34.81 -19.09 27.34 -19.09ZM19.87 -67.82V-23.88H25.88Q31.3 -23.88 35.69 -25.1Q40.09 -26.32 43.19 -29.0Q46.29 -31.69 47.95 -35.86Q49.61 -40.04 49.61 -46.0Q49.61 -50.54 48.75 -53.93Q47.9 -57.32 46.34 -59.74Q44.78 -62.16 42.6 -63.72Q40.43 -65.28 37.82 -66.21Q35.21 -67.14 32.23 -67.48Q29.25 -67.82 26.07 -67.82Z', 'M145.59 0.0H134.31L130.3 -9.42H90.61L86.7 0.0H80.79L107.4 -63.28L103.5 -72.61H114.92ZM92.61 -14.21H128.3L110.28 -56.4Z', 'M197.57 -72.61Q203.77 -72.61 208.29 -71.51Q212.8 -70.41 215.95 -68.6Q219.1 -66.8 221.03 -64.45Q222.96 -62.11 224.01 -59.62Q225.06 -57.13 225.42 -54.66Q225.79 -52.2 225.79 -50.1Q225.79 -47.41 224.94 -44.09Q224.08 -40.77 221.86 -37.65Q219.64 -34.52 215.78 -32.01Q211.92 -29.49 205.97 -28.42L226.96 0.0H213.88L193.37 -27.69H185.46V0.0H174.77V-72.61ZM185.46 -67.82V-32.52H191.56Q196.79 -32.52 201.01 -33.47Q205.23 -34.42 208.24 -36.55Q211.24 -38.67 212.85 -42.07Q214.46 -45.46 214.46 -50.29Q214.46 -55.76 212.51 -59.2Q210.56 -62.65 207.36 -64.55Q204.16 -66.46 200.06 -67.14Q195.96 -67.82 191.66 -67.82Z', 'M297.89 -72.61V-67.82H280.31V0.0H269.62V-67.82H251.89V-72.61Z', 'M343.13 -33.01 320.04 -72.61H332.54L350.65 -39.89L367.65 -72.61H373.55L353.44 -33.59V0.0H343.13Z', 'M442.53 -72.61V-67.82H424.95V0.0H414.26V-67.82H396.53V-72.61Z', 'M518.44 -72.61V-67.82H484.7V-45.8H517.41V-41.02H484.7V-4.79H518.44V0.0H474.0V-72.61Z', 'M607.19 0.0H598.98L558.75 -56.4V0.0H553.77V-63.38L547.28 -72.61H560.36L602.16 -13.92V-72.61H607.19Z', 'M697.21 -36.18Q697.21 -42.82 695.69 -47.75Q694.18 -52.69 691.59 -56.2Q689.0 -59.72 685.54 -61.99Q682.07 -64.26 678.21 -65.55Q674.36 -66.85 670.28 -67.33Q666.2 -67.82 662.34 -67.82H656.24V-4.79H662.34Q666.2 -4.79 670.28 -5.27Q674.36 -5.76 678.21 -7.06Q682.07 -8.35 685.54 -10.6Q689.0 -12.84 691.59 -16.33Q694.18 -19.82 695.69 -24.71Q697.21 -29.59 697.21 -36.18ZM708.54 -36.38Q708.54 -28.76 705.83 -22.14Q703.12 -15.53 697.79 -10.6Q692.47 -5.66 684.58 -2.83Q676.7 0.0 666.35 0.0H645.55V-72.61H666.35Q676.7 -72.61 684.58 -69.78Q692.47 -66.94 697.79 -62.04Q703.12 -57.13 705.83 -50.51Q708.54 -43.9 708.54 -36.38Z', 'M786.64 -72.61V-67.82H752.9V-45.8H785.62V-41.02H752.9V-4.79H786.64V0.0H742.21V-72.61Z', 'M844.09 -72.61Q850.29 -72.61 854.81 -71.51Q859.33 -70.41 862.48 -68.6Q865.62 -66.8 867.55 -64.45Q869.48 -62.11 870.53 -59.62Q871.58 -57.13 871.95 -54.66Q872.31 -52.2 872.31 -50.1Q872.31 -47.41 871.46 -44.09Q870.61 -40.77 868.38 -37.65Q866.16 -34.52 862.3 -32.01Q858.45 -29.49 852.49 -28.42L873.49 0.0H860.4L839.89 -27.69H831.98V0.0H821.29V-72.61ZM831.98 -67.82V-32.52H838.09Q843.31 -32.52 847.53 -33.47Q851.76 -34.42 854.76 -36.55Q857.76 -38.67 859.38 -42.07Q860.99 -45.46 860.99 -50.29Q860.99 -55.76 859.03 -59.2Q857.08 -62.65 853.88 -64.55Q850.68 -66.46 846.58 -67.14Q842.48 -67.82 838.18 -67.82Z', 'M921.32 -74.12Q924.54 -74.12 926.96 -73.83Q929.38 -73.54 931.5 -73.02Q933.62 -72.51 935.72 -71.83Q937.82 -71.14 940.41 -70.31L940.21 -65.19Q938.36 -65.82 936.46 -66.41Q934.55 -66.99 932.48 -67.43Q930.4 -67.87 928.06 -68.14Q925.71 -68.41 923.03 -68.41Q921.81 -68.41 920.2 -68.02Q918.58 -67.63 917.12 -66.7Q915.65 -65.77 914.63 -64.26Q913.6 -62.74 913.6 -60.5Q913.6 -58.4 915.26 -55.59Q916.92 -52.78 920.83 -48.58L929.42 -39.31Q932.26 -36.38 934.87 -33.52Q937.48 -30.66 939.43 -27.91Q941.39 -25.15 942.56 -22.44Q943.73 -19.73 943.73 -17.09Q943.73 -11.96 941.85 -8.37Q939.97 -4.79 936.97 -2.56Q933.96 -0.34 930.16 0.68Q926.35 1.71 922.54 1.71Q919.22 1.71 916.34 1.34Q913.46 0.98 910.84 0.27Q908.23 -0.44 905.84 -1.49Q903.45 -2.54 901.1 -3.91L901.74 -9.18Q903.64 -8.3 905.64 -7.4Q907.65 -6.49 909.72 -5.79Q911.8 -5.08 913.95 -4.64Q916.09 -4.2 918.24 -4.2Q925.42 -4.2 929.08 -7.15Q932.74 -10.11 932.74 -15.72Q932.74 -17.43 931.99 -19.19Q931.23 -20.95 929.91 -22.83Q928.59 -24.71 926.81 -26.71Q925.03 -28.71 923.03 -30.91L914.34 -40.38Q911.02 -44.43 908.77 -47.31Q906.52 -50.2 905.18 -52.44Q903.84 -54.69 903.28 -56.57Q902.71 -58.45 902.71 -60.5Q902.71 -64.45 904.33 -67.07Q905.94 -69.68 908.57 -71.24Q911.21 -72.8 914.53 -73.46Q917.85 -74.12 921.32 -74.12Z'];

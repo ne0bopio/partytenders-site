@@ -12,12 +12,12 @@ const PHOTOS = [
   {
     src: "/fotos/pour.jpg",
     alt: "A bartender pouring champagne before a reception",
-    objectPosition: "68% 42%",
+    objectPosition: "68% 8%",
   },
   {
     src: "/media/bartender-pour-1080.jpg",
     alt: "A PartyTenders bartender in a black suit pours a cocktail into a jigger on a white bar, with dried orange slices and cinnamon sticks",
-    objectPosition: "50% 38%",
+    objectPosition: "50% 16%",
     sources: {
       avif: "/media/bartender-pour-800.avif 800w, /media/bartender-pour-1080.avif 1080w",
       webp: "/media/bartender-pour-800.webp 800w, /media/bartender-pour-1080.webp 1080w",
@@ -42,14 +42,23 @@ const PHOTOS = [
 
 function Arrow({ dir }: { dir: "prev" | "next" }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={dir === "next" ? "is-next" : undefined}>
+    <svg
+      viewBox="0 0 32 20"
+      width="30"
+      height="20"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
-        d="M14.5 5.5 L8 12 l6.5 6.5"
-        fill="none"
+        d={
+          dir === "prev"
+            ? "M29 10H3m8-8-8 8 8 8"
+            : "M3 10h26m-8-8 8 8-8 8"
+        }
         stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -103,12 +112,19 @@ export function EventCarousel() {
   }
 
   return (
-    <div className="events-carousel">
+    <div
+      className="events-carousel"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="PartyTenders event photographs"
+    >
       <div
-        className="events-frame frame"
+        className="events-frame"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={() => {
+          start.current = null;
+        }}
       >
         <div className="events-window">
           <div
@@ -120,33 +136,69 @@ export function EventCarousel() {
             onTransitionEnd={onTransitionEnd}
           >
             {slides.map((photo, slide) => (
-              <figure key={`${photo.src}-${slide}`} className="events-slide" aria-hidden={slide !== index}>
+              <figure
+                key={`${photo.src}-${slide}`}
+                className="events-slide"
+                aria-hidden={slide !== index}
+              >
                 <Photo
                   src={photo.src}
                   alt={photo.alt}
                   objectPosition={photo.objectPosition}
-                  sizes="(min-width: 860px) 760px, 92vw"
+                  sizes="(min-width: 856px) 792px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
                   loading="lazy"
-                  sources={"sources" in photo ? photo.sources : undefined}
+                  sources={
+                    "sources" in photo
+                      ? photo.sources
+                      : undefined
+                  }
                 />
               </figure>
             ))}
           </div>
         </div>
       </div>
+
       <div className="events-controls">
-        <button type="button" onClick={() => go(-1)} aria-label="Previous photo">
-          <Arrow dir="prev" />
-        </button>
         <p className="events-count" aria-hidden="true">
-          {real + 1} / {count}
+          <span className="events-count-current">
+            {String(real + 1).padStart(2, "0")}
+          </span>
+
+          <span className="events-count-divider">
+            /
+          </span>
+
+          <span>
+            {String(count).padStart(2, "0")}
+          </span>
         </p>
-        <button type="button" onClick={() => go(1)} aria-label="Next photo">
-          <Arrow dir="next" />
-        </button>
+
+        <div className="events-arrows">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous photo"
+          >
+            <Arrow dir="prev" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next photo"
+          >
+            <Arrow dir="next" />
+          </button>
+        </div>
       </div>
-      <p className="sr" aria-live="polite">
-        {PHOTOS[real].alt}
+
+      <p
+        className="sr"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        Photo {real + 1} of {count}. {PHOTOS[real].alt}
       </p>
     </div>
   );
