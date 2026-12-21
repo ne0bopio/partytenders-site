@@ -18,8 +18,7 @@ describe("draft logo assets", () => {
     assert.ok(BRAND_LOGO_ASPECT > 3);
     const light = readBrand("logo-full-light.svg");
     assert.match(light, /#F2E7D6/);
-    assert.match(light, /#B91C3A/);
-    assert.match(light, /#D4546A/);
+    assert.match(light, /#D4AE69/);
     assert.match(light, /Your party, we tend/);
     assert.match(light, /id="mark-deco"/);
     assert.ok(Math.abs(BRAND_LOGO_ASPECT - 761.75 / 224) < 0.001);

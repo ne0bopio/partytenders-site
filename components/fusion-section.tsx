@@ -3,7 +3,7 @@ import { FUSION_URL } from "@/lib/site";
 
 export function FusionSection() {
   return (
-    <section className="fusion w-team" id="fusion" data-world="team">
+    <section className="fusion w-cream" id="fusion" data-world="cream">
       <figure className="arch" data-speed="-.05">
         <Photo
           src="/fotos/fusion-cart.jpg"

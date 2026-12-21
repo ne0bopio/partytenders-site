@@ -7,7 +7,9 @@ import {
 
 export function SiteFooter() {
   return (
-    <footer className="foot w-night" data-world="night">
+    <footer className="foot w-bar wine-frame" data-world="bar">
+      <span className="wine-diamond wine-diamond-top" aria-hidden="true" />
+      <span className="wine-diamond wine-diamond-bottom" aria-hidden="true" />
       <p className="foot-mark">PartyTenders LLC</p>
       <p>New Jersey · New York · South Florida</p>
       <p>

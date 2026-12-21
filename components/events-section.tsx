@@ -3,7 +3,9 @@ import { NeedLink } from "@/components/need-link";
 
 export function EventsSection() {
   return (
-    <section className="events w-bar" id="events" data-world="bar" aria-labelledby="events-title">
+    <section className="events w-bar wine-frame" id="events" data-world="bar" aria-labelledby="events-title">
+      <span className="wine-diamond wine-diamond-top" aria-hidden="true" />
+      <span className="wine-diamond wine-diamond-bottom" aria-hidden="true" />
       <h2 className="events-h" id="events-title">
         <span className="by">PartyTenders</span>
         Events
