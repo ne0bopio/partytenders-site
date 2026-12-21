@@ -13,7 +13,7 @@ export function ProofSection() {
     <section className="proof w-night" id="proof" data-world="night">
       <Laurels />
       <p className="proof-k">Best of The Bash, four times</p>
-      <p className="venues-k">Danielle has worked</p>
+      <p className="venues-k">PartyTenders has worked</p>
       <ul className="venues">
         {VENUES.map((venue) => (
           <li key={venue}>{venue}</li>

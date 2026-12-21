@@ -6,17 +6,26 @@ type PhotoProps = {
   objectPosition: string;
   sizes: string;
   priority?: boolean;
+  /** Below-the-fold photos should pass `lazy`. The rest of the collage stays eager. */
+  loading?: "eager" | "lazy";
+  /** AVIF, then WebP. `src` is the JPEG fallback inside the picture. */
+  sources?: {
+    avif: string;
+    webp: string;
+  };
 };
 
-/** Event photos load immediately, matching the static page. */
+/** Event photos. `sources` serves AVIF and WebP ahead of the JPEG. */
 export function Photo({
   src,
   alt,
   objectPosition,
   sizes,
   priority = false,
+  loading = "eager",
+  sources,
 }: PhotoProps) {
-  return (
+  const image = (
     <Image
       src={src}
       alt={alt}
@@ -24,7 +33,17 @@ export function Photo({
       sizes={sizes}
       unoptimized
       style={{ objectPosition }}
-      {...(priority ? { priority: true } : { loading: "eager" as const })}
+      {...(priority ? { priority: true } : { loading })}
     />
+  );
+
+  if (!sources) return image;
+
+  return (
+    <picture>
+      <source type="image/avif" srcSet={sources.avif} sizes={sizes} />
+      <source type="image/webp" srcSet={sources.webp} sizes={sizes} />
+      {image}
+    </picture>
   );
 }
