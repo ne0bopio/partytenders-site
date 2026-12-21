@@ -41,14 +41,14 @@ export function OfferSection() {
   const current = PILLARS.find((pillar) => pillar.id === active) ?? PILLARS[1];
 
   return (
-    <section className="offer w-cream" id="offer" data-world="cream" aria-labelledby="offer-title">
+    <section className="offer w-cream" id="offer" data-world="cream" data-reveal aria-labelledby="offer-title">
       <div className="offer-copy">
-        <p className="by" id="offer-title">
+        <p className="by reveal" id="offer-title" style={{ ["--d" as string]: "0s" }}>
           The service
         </p>
         <ul className="offer-list">
-          {PILLARS.map((pillar) => (
-            <li key={pillar.id}>
+          {PILLARS.map((pillar, index) => (
+            <li className="reveal" key={pillar.id} style={{ ["--d" as string]: `${0.08 + index * 0.06}s` }}>
               <button
                 type="button"
                 className={pillar.id === active ? "offer-pillar is-active" : "offer-pillar"}
@@ -65,7 +65,7 @@ export function OfferSection() {
         </ul>
       </div>
       <div className="offer-gallery">
-        <figure className="offer-main frame">
+        <figure className="offer-main frame reveal-mask reveal" style={{ ["--d" as string]: "0.12s" }}>
           <Photo
             src={current.photo.src}
             alt={current.photo.alt}

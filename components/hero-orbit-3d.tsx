@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ORBIT_DRINKS, type OrbitDrinkId } from "@/lib/orbit-drinks";
 
 type DrinkId = OrbitDrinkId;
+
+function damp(current: number, target: number, k: number, dt: number) {
+  return current + (target - current) * (1 - Math.exp(-k * dt));
+}
 
 function lathe(points: Array<[number, number]>, segments = 48) {
   return new THREE.LatheGeometry(
@@ -16,28 +20,35 @@ function lathe(points: Array<[number, number]>, segments = 48) {
 
 function glassMaterial() {
   return new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#F4F7F8"),
+    color: new THREE.Color("#F7FBFC"),
     metalness: 0.02,
-    roughness: 0.08,
-    transmission: 0.88,
-    thickness: 0.45,
-    ior: 1.5,
+    roughness: 0.05,
+    transmission: 0.64,
+    thickness: 0.52,
+    ior: 1.52,
     transparent: true,
     opacity: 1,
-    envMapIntensity: 1.35,
+    envMapIntensity: 1.7,
     clearcoat: 1,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.04,
     attenuationColor: new THREE.Color("#FCE8EC"),
-    attenuationDistance: 1.8,
+    attenuationDistance: 2.1,
   });
 }
 
 function liquidMaterial(color: string) {
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color,
-    metalness: 0.04,
-    roughness: 0.22,
-    envMapIntensity: 0.7,
+    metalness: 0.02,
+    roughness: 0.14,
+    transmission: 0.22,
+    thickness: 0.38,
+    ior: 1.33,
+    transparent: true,
+    opacity: 0.96,
+    envMapIntensity: 1.05,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -47,6 +58,25 @@ function addMesh(group: THREE.Group, geometry: THREE.BufferGeometry, material: T
   mesh.castShadow = false;
   group.add(mesh);
   return mesh;
+}
+
+function addMeniscus(group: THREE.Group, radius: number, y: number, color: string) {
+  const mesh = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 36),
+    new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 0.06,
+      metalness: 0.04,
+      transparent: true,
+      opacity: 0.94,
+      envMapIntensity: 1.2,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+    }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  group.add(mesh);
 }
 
 function makeDrink(id: DrinkId) {
@@ -82,18 +112,20 @@ function makeDrink(id: DrinkId) {
       ]),
       liquidMaterial("#E2B089"),
     );
+    addMeniscus(group, 0.086, 1.225, "#E8C09A");
     const bubbles = new THREE.Group();
     const bubbleMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.05,
-      transmission: 0.7,
+      roughness: 0.04,
+      transmission: 0.78,
       thickness: 0.05,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.78,
+      envMapIntensity: 1.4,
     });
-    for (let i = 0; i < 10; i += 1) {
-      const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.012 + (i % 3) * 0.004, 8, 8), bubbleMat);
-      bubble.position.set((i % 2 === 0 ? -1 : 1) * 0.025, 0.96 + i * 0.025, 0.01 * (i % 3));
+    for (let i = 0; i < 12; i += 1) {
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(0.011 + (i % 3) * 0.004, 10, 10), bubbleMat);
+      bubble.position.set((i % 2 === 0 ? -1 : 1) * 0.024, 0.96 + i * 0.022, 0.01 * (i % 3));
       bubble.userData.baseY = bubble.position.y;
       bubbles.add(bubble);
     }
@@ -124,8 +156,9 @@ function makeDrink(id: DrinkId) {
         [0.22, 1.02],
         [0.01, 1.04],
       ]),
-      liquidMaterial("#D7EEF2"),
+      liquidMaterial("#C9E4EA"),
     );
+    addMeniscus(group, 0.2, 1.025, "#D7EEF2");
     const pick = new THREE.Mesh(
       new THREE.CylinderGeometry(0.006, 0.006, 0.42, 8),
       new THREE.MeshStandardMaterial({ color: "#EBDCE0", roughness: 0.4 }),
@@ -169,6 +202,7 @@ function makeDrink(id: DrinkId) {
       ]),
       liquidMaterial("#E87A90"),
     );
+    addMeniscus(group, 0.29, 0.862, "#F0A0B0");
     const twist = new THREE.Mesh(
       new THREE.TorusGeometry(0.07, 0.012, 8, 20, Math.PI * 1.3),
       new THREE.MeshStandardMaterial({ color: "#F0C36A", roughness: 0.4 }),
@@ -209,6 +243,7 @@ function makeDrink(id: DrinkId) {
       ]),
       liquidMaterial("#B91C3A"),
     );
+    addMeniscus(group, 0.188, 1.165, "#C42848");
   }
 
   if (id === "craft") {
@@ -243,14 +278,16 @@ function makeDrink(id: DrinkId) {
       ),
       liquidMaterial("#A33B32"),
     );
+    addMeniscus(group, 0.19, 0.505, "#B4483C");
     const iceMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.08,
-      transmission: 0.85,
-      thickness: 0.3,
+      roughness: 0.06,
+      transmission: 0.88,
+      thickness: 0.32,
       ior: 1.31,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
+      envMapIntensity: 1.35,
     });
     for (const [x, y, z, r] of [
       [-0.06, 0.34, 0.04, 0.4],
@@ -298,9 +335,10 @@ function makeDrink(id: DrinkId) {
       ]),
       liquidMaterial("#D4923A"),
     );
+    addMeniscus(group, 0.175, 0.585, "#E0A44A");
     const foam = new THREE.Mesh(
       new THREE.CylinderGeometry(0.19, 0.18, 0.1, 24),
-      new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.7 }),
+      new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.62 }),
     );
     foam.position.y = 0.64;
     group.add(foam);
@@ -314,12 +352,26 @@ function makeDrink(id: DrinkId) {
   }
 
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.28, 24),
-    new THREE.MeshBasicMaterial({ color: "#B91C3A", transparent: true, opacity: 0.08, depthWrite: false }),
+    new THREE.CircleGeometry(0.36, 32),
+    new THREE.MeshBasicMaterial({ color: "#B91C3A", transparent: true, opacity: 0.09, depthWrite: false }),
   );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.01;
+  shadow.position.y = 0.008;
   group.add(shadow);
+
+  const hit = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.44, 1.62, 16),
+    new THREE.MeshBasicMaterial({ visible: false, depthWrite: false }),
+  );
+  hit.position.y = 0.78;
+  hit.userData.drinkId = id;
+  hit.userData.hit = true;
+  group.add(hit);
+  group.userData.hit = hit;
+  group.userData.lift = 0;
+  group.userData.tiltX = 0;
+  group.userData.tiltZ = 0;
+  group.userData.scaleMul = 1;
 
   group.traverse((child) => {
     child.userData.drinkId = id;
@@ -338,11 +390,11 @@ function webglAvailable() {
 
 export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [label, setLabel] = useState<string | null>(null);
-  const [labelPos, setLabelPos] = useState({ x: 0, y: 0 });
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const host = hostRef.current;
+    const labelEl = labelRef.current;
     if (!host || !webglAvailable()) {
       onFallback();
       return;
@@ -351,37 +403,40 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#FFFFFF");
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-    camera.position.set(0, 3.6, 6.6);
-    camera.lookAt(0, 0.35, 0);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 48);
+    const camBase = new THREE.Vector3(0, 3.55, 8.6);
+    camera.position.copy(camBase);
+    camera.lookAt(0, 0.28, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setClearColor(0xffffff, 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.12;
     host.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
     scene.environment = environment;
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xfce8ec, 1.15));
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
-    key.position.set(3.2, 5.2, 4.2);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xfce8ec, 1.28));
+    const key = new THREE.DirectionalLight(0xffffff, 1.85);
+    key.position.set(3.4, 5.6, 4.4);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xb91c3a, 0.55);
-    rim.position.set(-4, 2.2, -2.4);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.72);
+    fill.position.set(-2.4, 2.8, 3.6);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xb91c3a, 0.42);
+    rim.position.set(-4.2, 2.4, -2.6);
     scene.add(rim);
 
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.15, 0.008, 8, 96),
-      new THREE.MeshBasicMaterial({ color: "#B91C3A", transparent: true, opacity: 0.28 }),
+      new THREE.TorusGeometry(1, 0.006, 10, 128),
+      new THREE.MeshBasicMaterial({ color: "#B91C3A", transparent: true, opacity: 0.26 }),
     );
-    ring.rotation.x = Math.PI / 2.15;
-    ring.scale.set(1.22, 1.05, 1);
-    ring.position.y = 0.2;
+    ring.rotation.x = Math.PI / 2.18;
+    ring.position.y = 0.18;
     scene.add(ring);
 
     const drinks = ORBIT_DRINKS.map((drink, index) => {
@@ -391,72 +446,119 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
       scene.add(group);
       return group;
     });
+    const colliders = drinks.map((drink) => drink.userData.hit as THREE.Mesh);
 
     const pointer = new THREE.Vector2(2, 2);
     const raycaster = new THREE.Raycaster();
     let hovered: THREE.Group | null = null;
     let orbit = 0;
-    let speed = reduceMotion ? 0 : 0.18;
+    let speed = reduceMotion ? 0 : 0.16;
     let frame = 0;
     let last = performance.now();
     const clockStart = last;
+    let camX = 0;
+    let camY = camBase.y;
+    let pointerActive = false;
 
-    const resize = () => {
+    const layout = () => {
       const width = host.clientWidth;
       const height = host.clientHeight;
+      const mobile = width < 720;
+      camera.fov = mobile ? 32 : 28;
+      camBase.set(0, mobile ? 2.95 : 3.15, mobile ? 7.7 : 7.55);
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
+      const radiusX = mobile ? 1.46 : 3.28;
+      const radiusZ = mobile ? 1.08 : 1.72;
+      ring.scale.set(radiusX, radiusZ, 1);
     };
-    resize();
+    layout();
 
     const setPointer = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerActive = true;
+    };
+
+    const clearHover = () => {
+      pointer.set(2, 2);
+      pointerActive = false;
+      hovered = null;
+      if (labelEl) {
+        labelEl.classList.remove("is-on");
+        labelEl.textContent = "";
+      }
     };
 
     const onPointerMove = (event: PointerEvent) => setPointer(event);
-    const onPointerLeave = () => {
-      pointer.set(2, 2);
-    };
+    const onPointerLeave = () => clearHover();
+    const onPointerCancel = () => clearHover();
     const onPointerDown = (event: PointerEvent) => setPointer(event);
 
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerleave", onPointerLeave);
+    renderer.domElement.addEventListener("pointercancel", onPointerCancel);
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", layout);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const targetSpeed = hovered || reduceMotion ? 0 : 0.18;
-      speed += (targetSpeed - speed) * Math.min(1, dt * 4);
+      const targetSpeed = hovered || reduceMotion ? 0 : 0.16;
+      speed = damp(speed, targetSpeed, 4.2, dt);
       orbit += speed * dt;
 
+      if (!reduceMotion && pointerActive) {
+        camX = damp(camX, pointer.x * 0.22, 3.4, dt);
+        camY = damp(camY, camBase.y + pointer.y * 0.1, 3.4, dt);
+      } else {
+        camX = damp(camX, 0, 3.4, dt);
+        camY = damp(camY, camBase.y, 3.4, dt);
+      }
+      camera.position.set(camX, camY, camBase.z);
+      camera.lookAt(0, 0.28, 0);
+
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(drinks, true);
+      const hits = pointerActive ? raycaster.intersectObjects(colliders, false) : [];
       const hitId = hits[0]?.object.userData.drinkId as DrinkId | undefined;
       const nextHover = drinks.find((drink) => drink.userData.drinkId === hitId) ?? null;
       if (nextHover !== hovered) {
         hovered = nextHover;
-        setLabel(hovered ? String(hovered.userData.label) : null);
+        if (labelEl) {
+          if (hovered) {
+            labelEl.textContent = String(hovered.userData.label);
+            labelEl.classList.add("is-on");
+          } else {
+            labelEl.classList.remove("is-on");
+          }
+        }
       }
+
+      const mobile = host.clientWidth < 720;
+      const radiusX = mobile ? 1.46 : 3.28;
+      const radiusZ = mobile ? 1.08 : 1.72;
 
       drinks.forEach((drink, index) => {
         const angle = orbit + (index / drinks.length) * Math.PI * 2;
-        const radiusX = host.clientWidth < 520 ? 1.64 : 2.28;
-        const radiusZ = host.clientWidth < 520 ? 1.22 : 1.55;
         drink.position.x = Math.cos(angle) * radiusX;
         drink.position.z = Math.sin(angle) * radiusZ;
         const depth = (drink.position.z + radiusZ) / (radiusZ * 2);
-        const base = (host.clientWidth < 520 ? 0.46 : 0.62) + depth * 0.12;
-        const lift = drink === hovered ? 0.16 : 0;
-        drink.position.y = lift;
-        drink.scale.setScalar(drink === hovered ? base * 1.08 : base);
+        const base = (mobile ? 0.5 : 0.78) + depth * 0.12;
+        const wantLift = drink === hovered ? 0.14 : 0;
+        const wantTiltX = drink === hovered ? -0.14 : 0;
+        const wantTiltZ = drink === hovered ? 0.07 : 0;
+        const wantScale = drink === hovered ? 1.07 : 1;
+        drink.userData.lift = damp(Number(drink.userData.lift), wantLift, 7.5, dt);
+        drink.userData.tiltX = damp(Number(drink.userData.tiltX), wantTiltX, 7.5, dt);
+        drink.userData.tiltZ = damp(Number(drink.userData.tiltZ), wantTiltZ, 7.5, dt);
+        drink.userData.scaleMul = damp(Number(drink.userData.scaleMul), wantScale, 7.5, dt);
+        drink.position.y = Number(drink.userData.lift);
+        drink.scale.setScalar(base * Number(drink.userData.scaleMul));
         drink.rotation.y = reduceMotion ? 0.4 : now / 1800 + index;
-        drink.rotation.x = drink === hovered ? -0.16 : 0;
-        drink.rotation.z = drink === hovered ? 0.08 : 0;
+        drink.rotation.x = Number(drink.userData.tiltX);
+        drink.rotation.z = Number(drink.userData.tiltZ);
 
         const bubbles = drink.userData.bubbles as THREE.Group | undefined;
         if (bubbles && !reduceMotion) {
@@ -467,14 +569,18 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
         }
       });
 
-      if (hovered) {
+      if (hovered && labelEl) {
         const projected = hovered.position.clone();
-        projected.y += 0.08;
+        projected.y += 1.42;
         projected.project(camera);
-        setLabelPos({
-          x: (projected.x * 0.5 + 0.5) * host.clientWidth,
-          y: (-projected.y * 0.5 + 0.5) * host.clientHeight + 18,
-        });
+        const rawX = (projected.x * 0.5 + 0.5) * host.clientWidth;
+        const rawY = (-projected.y * 0.5 + 0.5) * host.clientHeight - 8;
+        const padX = 72;
+        const padY = 18;
+        const x = Math.min(host.clientWidth - padX, Math.max(padX, rawX));
+        const y = Math.min(host.clientHeight - 36, Math.max(padY, rawY));
+        labelEl.style.left = `${x}px`;
+        labelEl.style.top = `${y}px`;
       }
 
       renderer.render(scene, camera);
@@ -484,9 +590,10 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", layout);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
+      renderer.domElement.removeEventListener("pointercancel", onPointerCancel);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       drinks.forEach((drink) => {
         drink.traverse((child) => {
@@ -508,12 +615,9 @@ export function HeroOrbit3D({ onFallback }: { onFallback: () => void }) {
   }, [onFallback]);
 
   return (
-    <div className="hero-orbit-3d" ref={hostRef}>
-      {label ? (
-        <span className="hero-orbit-label" style={{ left: labelPos.x, top: labelPos.y }}>
-          {label}
-        </span>
-      ) : null}
-    </div>
+    <>
+      <div className="hero-orbit-3d" ref={hostRef} />
+      <span className="hero-orbit-label" ref={labelRef} />
+    </>
   );
 }

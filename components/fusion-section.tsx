@@ -5,12 +5,18 @@ const FUSION_INSTAGRAM = "https://instagram.com/fusionmixologycart";
 
 export function FusionSection() {
   return (
-    <section className="fusion w-cream" id="fusion" data-world="cream">
+    <section className="fusion w-cream" id="fusion" data-world="cream" data-reveal>
       <div className="fusion-copy">
-        <p className="by">Sister brand</p>
-        <h2 className="fusion-h">Fusion Mixology Cart</h2>
-        <p className="fusion-kicker">NJ · NY · FL</p>
-        <p className="ltext">
+        <p className="by reveal" style={{ ["--d" as string]: "0s" }}>
+          Sister brand
+        </p>
+        <h2 className="fusion-h reveal" style={{ ["--d" as string]: "0.06s" }}>
+          Fusion Mixology Cart
+        </h2>
+        <p className="fusion-kicker reveal" style={{ ["--d" as string]: "0.1s" }}>
+          NJ · NY · FL
+        </p>
+        <p className="ltext reveal" style={{ ["--d" as string]: "0.14s" }}>
           A creative, interchangeable mobile mixology and catering cart for
           outdoor and seasonal events. Craft cocktails, mocktails, and custom
           mobile bar experiences from the PartyTenders family of brands.
@@ -24,7 +30,7 @@ export function FusionSection() {
           </a>
         </div>
       </div>
-      <figure className="fusion-photo">
+      <figure className="fusion-photo reveal-mask reveal" style={{ ["--d" as string]: "0.1s" }}>
         <Photo
           src="/fotos/fusion-cart.jpg"
           alt="The Fusion Mixology Cart set up outdoors"

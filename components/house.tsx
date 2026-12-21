@@ -1,4 +1,5 @@
 import { Laurels } from "@/components/laurels";
+import { Photo } from "@/components/photo";
 
 const VENUES = [
   "Gotham Hall",
@@ -10,34 +11,63 @@ const VENUES = [
 
 export function House() {
   return (
-    <section className="house w-night" id="about" data-world="night">
-      <p className="by">About PartyTenders</p>
-      <h2 className="house-h">A full-service event team</h2>
-      <p className="house-sub">
+    <section className="house w-night" id="about" data-world="night" data-reveal>
+      <p className="by reveal" style={{ ["--d" as string]: "0s" }}>
+        About PartyTenders
+      </p>
+      <h2 className="house-h reveal" style={{ ["--d" as string]: "0.06s" }}>
+        A full-service event team
+      </h2>
+      <p className="house-sub reveal" style={{ ["--d" as string]: "0.12s" }}>
         PartyTenders is a fully insured hospitality and event staffing company.
         Our team sends bartenders, wait staff, and day coordinators to events
         in New Jersey, New York, and South Florida.
       </p>
 
       <div className="house-proof" id="proof">
-        <Laurels />
-        <p className="proof-k">Best of The Bash, four times</p>
-        <p className="venues-k">Where PartyTenders has worked</p>
+        <div className="reveal" style={{ ["--d" as string]: "0.16s" }}>
+          <Laurels />
+        </div>
+        <p className="proof-k reveal" style={{ ["--d" as string]: "0.2s" }}>
+          Best of The Bash, four times
+        </p>
+        <p className="venues-k reveal" style={{ ["--d" as string]: "0.24s" }}>
+          Where PartyTenders has worked
+        </p>
         <ul className="venues">
-          {VENUES.map((venue) => (
-            <li key={venue}>{venue}</li>
+          {VENUES.map((venue, index) => (
+            <li className="reveal" key={venue} style={{ ["--d" as string]: `${0.26 + index * 0.04}s` }}>
+              {venue}
+            </li>
           ))}
         </ul>
       </div>
 
       <div className="house-founder">
-        <p className="by">Founder &amp; CEO</p>
-        <h3 className="house-founder-name">Danielle Belletiere</h3>
-        <p className="house-sub">
-          Danielle founded PartyTenders and leads the company as Founder &amp;
-          CEO. She built the team that staffs the bar, the floor, and the day
-          of the event.
-        </p>
+        <figure className="house-founder-photo reveal-mask reveal" style={{ ["--d" as string]: "0.08s" }}>
+          <div className="house-founder-photo-inner">
+            <Photo
+              src="/fotos/danielle.jpg"
+              alt="Danielle Belletiere, Founder and CEO of PartyTenders"
+              objectPosition="50% 18%"
+              sizes="(min-width: 860px) 240px, 68vw"
+              loading="lazy"
+            />
+          </div>
+        </figure>
+        <div className="house-founder-copy">
+          <p className="by reveal" style={{ ["--d" as string]: "0.1s" }}>
+            Founder &amp; CEO
+          </p>
+          <h3 className="house-founder-name reveal" style={{ ["--d" as string]: "0.14s" }}>
+            Danielle Belletiere
+          </h3>
+          <p className="house-sub reveal" style={{ ["--d" as string]: "0.18s" }}>
+            Danielle founded PartyTenders and leads the company as Founder &amp;
+            CEO. She built the team that staffs the bar, the floor, and the day
+            of the event.
+          </p>
+        </div>
       </div>
     </section>
   );

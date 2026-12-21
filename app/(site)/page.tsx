@@ -3,9 +3,9 @@ import { FusionSection } from "@/components/fusion-section";
 import { Hero } from "@/components/hero";
 import { House } from "@/components/house";
 import { OfferSection } from "@/components/offer-section";
+import { PageMotion } from "@/components/page-motion";
 import { PageReady } from "@/components/page-ready";
 import { QuoteSection } from "@/components/quote-section";
-import { Ticker } from "@/components/ticker";
 
 export default function HomePage() {
   return (
@@ -14,9 +14,9 @@ export default function HomePage() {
       <OfferSection />
       <QuoteSection />
       <EventsSection />
-      <Ticker />
       <House />
       <FusionSection />
+      <PageMotion />
       <PageReady />
     </main>
   );
