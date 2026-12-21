@@ -26,7 +26,7 @@ export const SERVICES = [
   "Grill cook",
   "Catering",
   "Rentals",
-  "Mixer package",
+  "Custom package",
   "Planning",
 ] as const;
 
