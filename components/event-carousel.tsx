@@ -15,9 +15,13 @@ const PHOTOS = [
     objectPosition: "68% 42%",
   },
   {
-    src: "/fotos/shots.jpg",
-    alt: "A PartyTenders bartender pouring a round of shots",
-    objectPosition: "50% 32%",
+    src: "/media/bartender-pour-1080.jpg",
+    alt: "A PartyTenders bartender in a black suit pours a cocktail into a jigger on a white bar, with dried orange slices and cinnamon sticks",
+    objectPosition: "50% 38%",
+    sources: {
+      avif: "/media/bartender-pour-800.avif 800w, /media/bartender-pour-1080.avif 1080w",
+      webp: "/media/bartender-pour-800.webp 800w, /media/bartender-pour-1080.webp 1080w",
+    },
   },
   {
     src: "/fotos/patio-bar.jpg",
@@ -121,6 +125,8 @@ export function EventCarousel() {
                   alt={photo.alt}
                   objectPosition={photo.objectPosition}
                   sizes="(min-width: 860px) 760px, 92vw"
+                  loading="lazy"
+                  sources={"sources" in photo ? photo.sources : undefined}
                 />
               </figure>
             ))}
