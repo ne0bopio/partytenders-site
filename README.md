@@ -2,7 +2,7 @@
 
 Website for PartyTenders, Danielle Belletiere’s bartending, staffing, and catering company in New Jersey, New York, and South Florida. The public page is the current one-page site, rebuilt on Next.js so the business can grow it.
 
-Palette 2 (cherry and brass) and type 3 (Federo, Cormorant Garamond, Mulish) are the current direction. The palette values for the other two trials are still in `app/globals.css`.
+Palette 2 (cherry and rose) and type 3 (Federo, Cormorant Garamond, Mulish) are the current direction. The palette values for the other two trials are still in `app/globals.css`.
 
 ## Run locally
 

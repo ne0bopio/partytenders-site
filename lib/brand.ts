@@ -1,5 +1,5 @@
 /**
- * Deco Monogram: a PT ligature in a chamfered art-deco badge.
+ * Deco Monogram: a PT ligature in a chamfered rose art-deco badge.
  * Drop a replacement into `public/brand/` using the same names.
  *
  * - `logo-full-light.svg` / `.png` — cream type for dark backgrounds.
