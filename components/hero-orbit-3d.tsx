@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import * as T from "three";
 
-const white = 0xffffff;
+const backdrop = 0x0d0d0f;
 const names = ["Red Wine Goblet", "Rosé Coupe", "Champagne Flute", "Espresso Martini",
   "Craft Beer Mug", "Spritz Highball", "Classic Martini", "Old Fashioned Rocks", "Margarita"];
 const tau = Math.PI * 2;
@@ -321,7 +321,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   const renderer = gl ? new T.WebGLRenderer({ canvas, context: gl, alpha: true }) : null;
   const scene = new T.Scene();
-  scene.background = new T.Color(white);
+  scene.background = new T.Color(backdrop);
   // Identical paths and camera projection on devices without WebGL 2.
   const ctx = !renderer ? canvas.getContext("2d") : null;
   const camera = new T.PerspectiveCamera(11, 1, 1, 10000);
@@ -541,7 +541,7 @@ function mount(host: HTMLElement, canvas: HTMLCanvasElement, label: HTMLElement)
             projected.applyMatrix4(body.matrixWorld).project(camera);
             ctx.lineTo((1+projected.x)*w/2,(1-projected.y)*h/2);
           }
-          ctx.strokeStyle=line.tone===wine ? "#b91c3a" : "#242429";
+          ctx.strokeStyle=line.tone===wine ? "#f4849b" : "#fff7f9";
           ctx.lineWidth=line.weight*thickness+(1-strength)*.65;
           ctx.filter=strength===1 ? "none" : `blur(${(1-strength)*.95}px)`;
           ctx.globalAlpha=line.alpha*(.38+.62*strength)*(id<0 ? 1 : Math.sin(phase*Math.PI));
@@ -729,12 +729,12 @@ export function ServiceThreshold({ children }: { children?: ReactNode }) {
 
 const heroCSS = `
 .pt-orbit{position:relative;isolation:isolate;display:grid;place-items:center;
- width:100%;height:var(--pt-height,100svh);min-height:360px;background:#fff;
- color:#b91c3a;container-type:inline-size;--pt-safe:84px}
+ width:100%;height:var(--pt-height,100svh);min-height:360px;background:var(--surface);
+ color:var(--ink);container-type:inline-size;--pt-safe:84px}
 @media(max-width:699px){.pt-orbit{--pt-safe:76px}}
 .pt-orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pt-title{position:relative;top:calc(var(--pt-safe) / 2);text-align:center;pointer-events:none;width:min(54cqw,88svh)}
-.pt-location{margin:0 0 8px;color:rgba(185,28,58,.88);
+.pt-location{margin:0 0 8px;color:var(--accent);
  font:600 clamp(10px,.68cqw,11px)/1 Arial,sans-serif;letter-spacing:.28em;text-indent:.28em;
  text-transform:uppercase;white-space:nowrap}
 .pt-title h1{margin:0;line-height:1;color:inherit;clip-path:inset(0 -5%)}
@@ -743,15 +743,15 @@ const heroCSS = `
 .pt-rule{display:flex;align-items:center;justify-content:center;margin:min(1.35cqw,2.25svh) auto min(1.3cqw,2svh);width:32%}
 .pt-rule i{width:min(.74cqw,11px);height:min(.74cqw,11px);margin:0 .84cqw}
 .pt-rule:before,.pt-rule:after{content:"";height:1px;flex:1;background:currentColor}
-.pt-tagline{width:fit-content;margin:0 auto min(1.85cqw,3svh);color:#242429;
+.pt-tagline{width:fit-content;margin:0 auto min(1.85cqw,3svh);color:var(--ink);
  font:italic clamp(22px,2.1cqw,38px)/1.15 var(--pt-display,"Times New Roman",serif)}
 .pt-title a{display:inline-flex;align-items:center;gap:23px;padding:0 16px 0 28px;min-height:54px;
  font:600 clamp(11px,.86cqw,15px)/1 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;
  background:#b91c3a;color:white;text-decoration:none;pointer-events:auto;transition:background .3s}
 .pt-title a span{display:grid;place-items:center;width:28px;height:28px;background:#fce8ec;color:#b91c3a}
-.pt-title a:hover,.pt-title a:focus-visible{background:#242429}
+.pt-title a:hover,.pt-title a:focus-visible{background:var(--wine-hover)}
 .pt-caption{position:absolute;pointer-events:none;top:0;left:0;max-width:calc(100% - 16px);
- background:#fff;color:#b91c3a;padding:6px 14px;font:italic 19px Georgia,serif;
+ background:var(--surface);color:var(--accent);padding:6px 14px;font:italic 19px Georgia,serif;
  border-bottom:1px solid currentColor;white-space:nowrap}
 @container (max-width:699px){
  .pt-title{width:70cqw}
@@ -780,7 +780,7 @@ const serviceCSS = `
   overflow:clip;
   min-height:100svh;
   padding:80px 20px 72px;
-  background:var(--white);
+  background:var(--surface);
   color:var(--ink);
   --line:0;
 }
@@ -840,7 +840,7 @@ const serviceCSS = `
 }
 
 .pt-service h2 em{
-  color:var(--wine);
+  color:var(--accent);
   font:italic 500 1em/1.08 var(--fa);
   letter-spacing:0;
 }

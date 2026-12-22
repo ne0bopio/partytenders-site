@@ -20,7 +20,7 @@ export function House() {
       </h2>
       <p className="house-sub reveal" style={{ ["--d" as string]: "0.12s" }}>
         PartyTenders is a fully insured hospitality and event staffing company.
-        Our team sends bartenders, wait staff, and day coordinators to events
+        We provide bartenders, wait staff, and a day-of coordinator for events
         in New Jersey, New York, and South Florida.
       </p>
 

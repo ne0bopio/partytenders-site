@@ -17,9 +17,10 @@ export function FusionSection() {
           NJ · NY · FL
         </p>
         <p className="ltext reveal" style={{ ["--d" as string]: "0.14s" }}>
-          A creative, interchangeable mobile mixology and catering cart for
-          outdoor and seasonal events. Craft cocktails, mocktails, and custom
-          mobile bar experiences from the PartyTenders family of brands.
+          Start brunch with coffee and waffles, welcome guests with cocktails
+          or mocktails, or finish the evening with mini cheesecake jars.
+          Our mobile cart brings your choice of drinks and treats to outdoor
+          and seasonal events.
         </p>
         <div className="links">
           <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">

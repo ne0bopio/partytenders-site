@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BRAND_LOGO_ON_LIGHT } from "@/lib/brand";
+import { BRAND_LOGO_ON_DARK } from "@/lib/brand";
 import { HUB_LINKS, type HubIcon, type HubLink } from "@/lib/links";
 
 const GLYPHS: Record<HubIcon, ReactNode> = {
@@ -126,7 +126,7 @@ export function LinksHub() {
       <article className="hub-card">
         <h1 className="hub-title">
           <Image
-            src={BRAND_LOGO_ON_LIGHT}
+            src={BRAND_LOGO_ON_DARK}
             alt="PartyTenders"
             width={320}
             height={43}

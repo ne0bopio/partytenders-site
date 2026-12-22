@@ -159,6 +159,26 @@ export function OfferSection() {
             );
           })}
         </div>
+        <div className="beverages">
+          <div className="beverages-photo">
+            <Photo
+              src="/fotos/beverage-packages.webp"
+              objectPosition="50% 50%"
+              alt="Four red, pink and citrus cocktails lined up on a bar"
+              sizes="(min-width: 1296px) 680px, (min-width: 768px) 54vw, 100vw"
+              loading="lazy"
+            />
+          </div>
+          <div className="beverages-copy">
+            <h2>Beverage Packages</h2>
+            <p>
+              Tell us what you’d like to serve. We can put together a custom
+              package with mixers, fresh juices, house-made syrups, garnishes,
+              sodas, water, cups and cocktail napkins.
+            </p>
+            <div className="links"><a href="#book">Request a quote</a></div>
+          </div>
+        </div>
       </div>
     </ServiceThreshold>
   );
