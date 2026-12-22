@@ -67,9 +67,9 @@ function ribbons(paths: Stroke[], viewport:T.Vector2) {
         stroke=vec2(pen.x*(.5*width+feather),.5*width);
         p.xy+=normal*stroke.x*2.*p.w/viewport;
         gl_Position=p;
-        vec3 pigment=mix(vec3(36.,36.,41.),vec3(185.,28.,58.),pen.z)/255.;
-        vec3 muted=mix(vec3(.36,.245,.28),pigment,.43);
-        color=vec4(mix(muted,pigment,strength),pen.w*(.34+.66*strength)*visibility*(1.+.67*min(0.,position.z)));
+        vec3 pigment=mix(vec3(255.,247.,249.),vec3(244.,132.,155.),pen.z)/255.;
+        vec3 muted=mix(vec3(.62,.48,.54),pigment,.55);
+        color=vec4(mix(muted,pigment,strength),pen.w*(.46+.54*strength)*visibility*(1.+.67*min(0.,position.z)));
       }`,
     fragmentShader:`
       uniform float feather;
