@@ -2,47 +2,37 @@
 
 import { useEffect } from "react";
 
-/** Scroll reveals and a short hero-to-offer handoff. Honors reduced motion. */
 export function PageMotion() {
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nodes = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-    const hero = document.querySelector<HTMLElement>(".pt-orbit");
+    const items = document.querySelectorAll<HTMLElement>("main .reveal");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches || !("IntersectionObserver" in window)) return;
 
-    if (reduce) {
-      nodes.forEach((node) => node.classList.add("is-in"));
-      return;
-    }
+    // Animate only upcoming content. Leave anchor navigation and restored scroll positions intact.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("is-waiting");
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -24px 0px" });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("is-in");
-        });
-      },
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
+    const upcoming = Array.from(items).filter(
+      (item) => item.getBoundingClientRect().top >= window.innerHeight - 24,
     );
-    nodes.forEach((node) => observer.observe(node));
-
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      const y = window.scrollY;
-      if (hero) hero.style.setProperty("--hero-shift", `${Math.min(y, 280) * 0.06}px`);
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(paint);
-    };
-    paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
+    for (const item of upcoming) {
+      item.classList.add("is-waiting");
+      observer.observe(item);
+    }
+    function clear() {
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
+      items.forEach((item) => item.classList.remove("is-waiting"));
+    }
+    reduce.addEventListener("change", clear);
+    return () => {
+      reduce.removeEventListener("change", clear);
+      clear();
     };
   }, []);
-
   return null;
 }

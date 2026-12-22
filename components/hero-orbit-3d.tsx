@@ -645,51 +645,40 @@ export default function HeroOrbit3D({ className = "", planHref = "#book" }: {
       <div className="pt-rule"><i /></div>
       <p className="pt-tagline">Your party. We tend.</p>
       <a href={planHref}>Plan your party
-        <span><LineIcon icon="arrow" /></span>
+        <span><ArrowIcon /></span>
       </a>
     </div>
     <span className="pt-caption" ref={label} hidden aria-hidden="true" />
   </section>;
 }
 
-const paths = {
-  arrow: "M3 12h17m-7-7 7 7-7 7",
-  shield: "M12 2 21 6v5c0 5-5 9-9 11-4-2-9-6-9-11V6z M8 11l3 3 5-5",
-  coupe: "M2 5h20L12 15z M12 15v6m-5 0h10 M6 9h12 M15 9l5-7",
-  cloche: "M1 17h22M4 20h16M3 17a9 9 0 0 1 18 0 M12 8V4 M10 4h4"
-};
-export function LineIcon({ icon }: { icon: keyof typeof paths }) {
+function ArrowIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"
-    fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="miter">
-    <path d={paths[icon]} />
+    fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d="M3 12h17m-7-7 7 7-7 7" />
   </svg>;
-}
-
-function Pillars() {
-  return <ul className="pt-pillars">
-    <li><LineIcon icon="shield" />Fully insured</li>
-    <li><LineIcon icon="coupe" />Bartenders</li>
-    <li><LineIcon icon="cloche" />Wait staff</li>
-  </ul>;
 }
 
 // Use directly after the hero. The arch is part of the section background,
 // so children never move with the opening or become clipped by its mask.
-export function ServiceThreshold({ children }: { children?: ReactNode }) {
+export function ServiceThreshold({ children }: { children: ReactNode }) {
   const node = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = node.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let id = 0;
+    let previous = -1;
     function paint() {
       id = 0;
       const top = el.getBoundingClientRect().top;
       const u = reduced.matches ? 1 : T.MathUtils.clamp((innerHeight - top) / (.92 * innerHeight), 0, 1);
+      if (u === previous) return;
+      previous = u;
       const p = u * u * (3 - 2 * u);
       el.style.setProperty("--span", `${52 + p * 76}%`);
       el.style.setProperty("--arch", `${(1 - p) * 93}svh`);
       el.style.setProperty("--line", String(1 - T.MathUtils.smoothstep(u, .58, .98)));
-      el.style.setProperty("--reveal", String(T.MathUtils.smoothstep(u, .2, .56)));
+
     }
     function request() { if (!id) id = requestAnimationFrame(paint); }
     window.addEventListener("scroll", request, { passive: true });
@@ -717,12 +706,12 @@ export function ServiceThreshold({ children }: { children?: ReactNode }) {
         <b />
       </div>
 
-      <h2 id="service-title">
+      <h2 id="service-title" className="reveal">
         <span>THE</span>{" "}
         <em>Service</em>
       </h2>
 
-      {children ?? <Pillars />}
+      {children}
     </section>
   );
 }
@@ -823,7 +812,7 @@ const serviceCSS = `
   opacity:calc(var(--line,0) * .27);
 }
 
-.pt-service h2{
+#service-title{
   margin:0;
   text-align:center;
   color:var(--ink);
@@ -833,13 +822,13 @@ const serviceCSS = `
   overflow:visible;
 }
 
-.pt-service h2 span,
-.pt-service h2 em{
+#service-title span,
+#service-title em{
   display:inline-block;
   vertical-align:baseline;
 }
 
-.pt-service h2 em{
+#service-title em{
   color:var(--accent);
   font:italic 500 1em/1.08 var(--fa);
   letter-spacing:0;
@@ -850,7 +839,7 @@ const serviceCSS = `
     padding:96px 32px 88px;
   }
 
-  .pt-service h2{
+  #service-title{
     font-size:clamp(60px,7.8vw,72px);
   }
 }
@@ -863,20 +852,11 @@ const serviceCSS = `
       112px;
   }
 
-  .pt-service h2{
+  #service-title{
     font-size:clamp(72px,6.25vw,80px);
   }
 }
 
-@media(prefers-reduced-motion:no-preference){
-  .pt-service h2 span,
-  .pt-service h2 em{
-    opacity:var(--reveal,1);
-    transform:translateY(
-      calc((1 - var(--reveal,1)) * 12px)
-    );
-  }
-}
 `;
 
 // Federo outlines from the official PartyTenders editorial wordmark.
