@@ -2,7 +2,7 @@
 
 Website for PartyTenders, Danielle Belletiere’s bartending, staffing, and catering company in New Jersey, New York, and South Florida. The public page is the current one-page site, rebuilt on Next.js so the business can grow it.
 
-Palette 2 (cherry and brass) and type 3 (Federo, Cormorant Garamond, Mulish) are the current direction. The palette values for the other two trials are still in `app/globals.css`.
+Palette 2 (white, wine, and blush) and type 3 (Federo, Cormorant Garamond, Mulish) are the current direction. The palette values for the other two trials are still in `app/globals.css`.
 
 ## Run locally
 
@@ -20,13 +20,13 @@ npm run build
 npm start
 ```
 
-The page and the production build run with no environment variables. A quote submit then keeps what the visitor typed and falls back to texting Danielle. Copy `.env.example` to `.env.local` when you connect Supabase and Resend.
+The page and the production build run with no environment variables. A quote submit then keeps what the visitor typed and offers an explicit text-message fallback; it never opens an app automatically. Copy `.env.example` to `.env.local` when you connect Supabase and Resend.
 
 Hosting target is Vercel. `npm run build` is the production build.
 
 ## Save a quote request
 
-The form posts to `POST /api/quotes`. The route checks the body, ignores a filled honeypot, rate-limits by IP (five posts in 15 minutes on that server process), inserts with the Supabase service role key, and emails Danielle through Resend. The visitor still gets the text, copy, and email actions. If the save fails, or the Supabase variables are missing, the form falls back to the text message and does not clear the fields.
+The form posts to `POST /api/quotes`. The route checks the body (a valid phone number or email is required), ignores a filled honeypot, rate-limits by IP (five posts in 15 minutes on that server process), inserts with the Supabase service role key, and attempts an email notification through Resend. The response distinguishes a stored request from a notification accepted by Resend; an accepted notification is not proof of inbox delivery. If saving or notifying cannot be confirmed, visitors can explicitly text PartyTenders or copy the note without losing their fields. An email compose action is only available if a public quote address is configured in `lib/site.ts`.
 
 Anonymous visitors cannot read the table. There is no insert policy for the browser. Step 3 adds Danielle’s signed-in read and update access. The migration file says what that policy should look like.
 
@@ -55,7 +55,7 @@ In the project’s Environment Variables, add:
 | `QUOTE_NOTIFY_EMAIL` | Danielle’s inbox |
 | `QUOTE_FROM_EMAIL` | Verified Resend sender |
 
-Redeploy after saving them. A missing Supabase URL or service role key does not crash the build. The form tells the visitor to text Danielle instead.
+Redeploy after saving them for the intended Vercel environment. A missing Supabase URL or service role key does not crash the build. The form offers a text fallback. Before domain cutover, arrange an approved test quote and verify both the stored Supabase row and actual receipt in the configured inbox; a saved request or a successful deployment alone is not sufficient.
 
 ## Project structure
 

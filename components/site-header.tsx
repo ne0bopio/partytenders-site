@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { BRAND_MARK, BRAND_MARK_ON_DARK } from "@/lib/brand";
+import { BRAND_HEADER_ON_DARK } from "@/lib/brand";
 import { PHONE_DISPLAY, PHONE_E164 } from "@/lib/site";
 
 const LINKS = [
   { href: "#events", label: "Events" },
-  { href: "#about", label: "About Danielle", small: true },
+  { href: "#about", label: "About PartyTenders", small: true },
   { href: "#fusion", label: "Fusion Mixology Cart", small: true },
-  { href: "#quote", label: "Request a quote", small: true },
+  { href: "#book", label: "Request a quote", small: true },
 ] as const;
 
 export function SiteHeader() {
@@ -128,7 +128,7 @@ export function SiteHeader() {
         ref={headerRef}
         className={className}
         id="hdr"
-        data-w={open ? "night" : world}
+        data-w={open ? "bar" : world}
       >
         <button
           className="hdr-menu"
@@ -147,14 +147,14 @@ export function SiteHeader() {
         </button>
         <a className="hdr-mark" href="#top" aria-label="PartyTenders, back to top">
           <Image
-            src={!open && world === "cream" ? BRAND_MARK : BRAND_MARK_ON_DARK}
+            src={BRAND_HEADER_ON_DARK}
             alt=""
-            width={200}
-            height={268}
+            width={184}
+            height={17}
             unoptimized
           />
         </a>
-        <a className="btn btn-secondary btn-sm hdr-quote" href="#quote">
+        <a className="btn btn-secondary btn-sm hdr-quote" href="#book">
           Request a quote
         </a>
       </header>

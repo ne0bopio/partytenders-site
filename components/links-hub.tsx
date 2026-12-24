@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BRAND_MARK } from "@/lib/brand";
+import { BRAND_LOGO_ON_DARK } from "@/lib/brand";
 import { HUB_LINKS, type HubIcon, type HubLink } from "@/lib/links";
 
 const GLYPHS: Record<HubIcon, ReactNode> = {
@@ -124,22 +124,16 @@ export function LinksHub() {
         South Florida
       </p>
       <article className="hub-card">
-        <div className="hub-seal">
+        <h1 className="hub-title">
           <Image
-            src={BRAND_MARK}
-            alt=""
-            width={200}
-            height={268}
+            src={BRAND_LOGO_ON_DARK}
+            alt="PartyTenders"
+            width={320}
+            height={43}
             priority
             unoptimized
           />
-        </div>
-        <h1 className="hub-title">PartyTenders</h1>
-        <div className="hub-rule" aria-hidden="true">
-          <span />
-          <i />
-          <span />
-        </div>
+        </h1>
         <p className="hub-tag">Your party, we tend.</p>
         <p className="hub-summary">
           Bartenders, wait staff and catering for parties in New Jersey, New

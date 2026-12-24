@@ -1,29 +1,34 @@
-import { Photo } from "@/components/photo";
+import { FusionCarousel } from "@/components/fusion-carousel";
 import { FUSION_URL } from "@/lib/site";
+
+const FUSION_INSTAGRAM = "https://instagram.com/fusionmixologycart";
 
 export function FusionSection() {
   return (
-    <section className="fusion w-team" id="fusion" data-world="team">
-      <figure className="arch" data-speed="-.05">
-        <Photo
-          src="/fotos/fusion-cart.jpg"
-          alt="The Fusion Mixology Cart set up outdoors"
-          objectPosition="30% 60%"
-          sizes="(min-width: 860px) 320px, 62vw"
-        />
-      </figure>
-      <div className="fusion-t">
-        <p className="by">Also by Danielle</p>
-        <h2 className="fusion-h">Fusion Mixology Cart</h2>
-        <p className="ltext">
-          Her mobile cocktail cart.
+    <section className="fusion w-cream" id="fusion" data-world="cream" data-reveal>
+      <div className="fusion-copy">
+        <p className="by reveal" style={{ ["--d" as string]: "0s" }}>
+          Sister brand
+        </p>
+        <h2 className="fusion-h reveal" style={{ ["--d" as string]: "0.06s" }}>
+          Fusion Mixology Cart
+        </h2>
+        <p className="fusion-kicker reveal" style={{ ["--d" as string]: "0.1s" }}>
+          NJ · NY · FL
+        </p>
+        <p className="ltext reveal" style={{ ["--d" as string]: "0.14s" }}>
+          A mobile cart for cocktails, mocktails, coffee, waffles and sweet treats.
         </p>
         <div className="links">
           <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">
-            See the cart
+            Explore the cart
+          </a>
+          <a href={FUSION_INSTAGRAM} target="_blank" rel="noopener noreferrer">
+            Instagram ↗
           </a>
         </div>
       </div>
+      <FusionCarousel />
     </section>
   );
 }

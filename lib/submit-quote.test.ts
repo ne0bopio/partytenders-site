@@ -86,6 +86,21 @@ describe("submitQuote", () => {
     assert.deepEqual(emailed, ["id-1"]);
   });
 
+  it("uses the validated visitor email as Reply-To without changing the configured sender or recipient", async () => {
+    const sent: QuoteMail[] = [];
+    await post(valid, { mailer: { async send(message) { sent.push(message); return { sent: true }; } } });
+    assert.equal(sent[0]?.from, "PartyTenders <quotes@example.com>");
+    assert.equal(sent[0]?.to, "danielle@example.com");
+    assert.equal(sent[0]?.replyTo, "alex@example.com");
+  });
+
+  it("omits Reply-To for phone-only requests", async () => {
+    const sent: QuoteMail[] = [];
+    await post({ ...valid, contact: "+1 (201) 555-0123" }, { mailer: { async send(message) { sent.push(message); return { sent: true }; } } });
+    assert.equal(sent[0]?.replyTo, undefined);
+    assert.equal(sent[0]?.to, "danielle@example.com");
+  });
+
   it("drops a filled honeypot without saving or emailing", async () => {
     const { result, rows, sent } = await post({ ...valid, company: "https://spam.test" });
     assert.deepEqual(result, { ok: true, stored: false, notified: false });
@@ -118,6 +133,13 @@ describe("submitQuote", () => {
     const { result, rows } = await post({ ...valid, guests: "eighty" });
     assert.deepEqual(result, { ok: false, reason: "invalid" });
     assert.equal(rows.length, 0);
+  });
+
+  it("rejects a missing contact before touching the store or mailer", async () => {
+    const { result, rows, sent } = await post({ ...valid, contact: "" });
+    assert.deepEqual(result, { ok: false, reason: "invalid" });
+    assert.equal(rows.length, 0);
+    assert.equal(sent.length, 0);
   });
 
   it("reports a save failure and does not send mail", async () => {

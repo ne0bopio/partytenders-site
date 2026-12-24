@@ -15,17 +15,18 @@ export function createQuoteMailer(): QuoteMailer {
       }
       try {
         const resend = new Resend(apiKey);
-        const { error } = await resend.emails.send({
+        const { data, error } = await resend.emails.send({
           from: message.from,
           to: message.to,
           subject: message.subject,
           text: message.text,
+          ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         });
         if (error) {
           console.error("[quote] email failed", error.message);
           return { sent: false };
         }
-        return { sent: true };
+        return { sent: Boolean(data?.id) };
       } catch (error) {
         console.error(
           "[quote] email failed",

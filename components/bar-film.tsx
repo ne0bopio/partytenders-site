@@ -117,49 +117,91 @@ export function BarFilm() {
   }
 
   return (
-    <figure className="behind-stage frame" ref={rootRef} data-film={playing ? "playing" : "poster"}>
-      <picture className={shown ? "behind-poster is-hidden" : "behind-poster"}>
-        <source srcSet={POSTER_AVIF} type="image/avif" />
-        <img
-          src={POSTER_JPG}
-          alt=""
+    <div className="behind-film">
+      <figure
+        className="behind-stage"
+        ref={rootRef}
+        data-film={playing ? "playing" : "poster"}
+      >
+        <picture
+          className={
+            shown
+              ? "behind-poster is-hidden"
+              : "behind-poster"
+          }
+        >
+          <source
+            srcSet={POSTER_AVIF}
+            type="image/avif"
+          />
+
+          <img
+            src={POSTER_JPG}
+            alt=""
+            width={720}
+            height={1280}
+            decoding="async"
+            loading="lazy"
+          />
+        </picture>
+
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          preload="none"
           width={720}
           height={1280}
-          decoding="async"
-          loading="lazy"
-        />
-      </picture>
-      <video
-        ref={videoRef}
-        muted
-        loop
-        playsInline
-        preload="none"
-        width={720}
-        height={1280}
-        aria-label={LABEL}
-        onPlaying={() => {
-          setPlaying(true);
-          setShown(true);
-        }}
-        onPause={() => setPlaying(false)}
-      >
-        {armed ? (
-          <>
-            <source src={WEBM} type="video/webm" />
-            <source src={MP4} type="video/mp4" />
-          </>
-        ) : null}
-      </video>
+          aria-label={LABEL}
+          onPlaying={() => {
+            setPlaying(true);
+            setShown(true);
+          }}
+          onPause={() => setPlaying(false)}
+        >
+          {armed ? (
+            <>
+              <source src={WEBM} type="video/webm" />
+              <source src={MP4} type="video/mp4" />
+            </>
+          ) : null}
+        </video>
+      </figure>
+
       <button
         type="button"
         className="behind-toggle"
         onClick={toggle}
         aria-pressed={playing}
-        aria-label={playing ? "Pause the bar film" : "Play the bar film"}
+        aria-label={
+          playing
+            ? "Pause the bar film"
+            : "Play the bar film"
+        }
       >
-        {playing ? "Pause" : "Play"}
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {playing ? (
+            <path d="M7 4v12M13 4v12" />
+          ) : (
+            <path d="M6 4l10 6-10 6V4Z" />
+          )}
+        </svg>
+
+        <span>
+          {playing ? "Pause film" : "Play film"}
+        </span>
       </button>
-    </figure>
+    </div>
   );
 }

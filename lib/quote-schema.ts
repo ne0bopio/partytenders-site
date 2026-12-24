@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PARTY_TYPES, SERVICES } from "./site";
+import { isQuoteContact, QUOTE_CONTACT_ERROR } from "./quote";
 
 const partyType = z.enum(PARTY_TYPES);
 const service = z.enum(SERVICES);
@@ -37,7 +38,7 @@ export const quoteInputSchema = z.object({
     .refine(isEmptyOrRealDate, "Use a real date."),
   where: z.string().trim().max(200),
   name: z.string().trim().max(120),
-  contact: z.string().trim().max(200),
+  contact: z.string().trim().max(200).refine(isQuoteContact, QUOTE_CONTACT_ERROR),
   company: z.string().trim().max(200).optional().default(""),
 });
 

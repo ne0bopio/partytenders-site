@@ -5,8 +5,11 @@ import {
   buildMailtoHref,
   buildQuoteMessage,
   buildSmsHref,
-  canOpenSms,
+  isQuoteContact,
+  quoteOutcome,
+  QUOTE_CONTACT_ERROR,
   QUOTE_NEED_EVENT,
+  type QuoteOutcome,
   type QuoteRequest,
 } from "@/lib/quote";
 import { PARTY_TYPES, PHONE_DISPLAY, PHONE_E164, SERVICES } from "@/lib/site";
@@ -19,10 +22,8 @@ function serviceLabel(value: string) {
 type Draft = {
   message: string;
   sms: string;
-  mailto: string;
+  mailto: string | null;
 };
-
-type Outcome = "saved" | "fallback";
 
 function toggleValue(current: string[], value: string, single: boolean) {
   const selected = current.includes(value);
@@ -34,7 +35,9 @@ export function QuoteForm() {
   const [party, setParty] = useState<string[]>([]);
   const [services, setServices] = useState<string[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [outcome, setOutcome] = useState<QuoteOutcome | null>(null);
+  const [contactError, setContactError] = useState(false);
+  const [formError, setFormError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -80,6 +83,16 @@ export function QuoteForm() {
       name: read("name"),
       contact: read("contact"),
     };
+    setDraft(null);
+    setOutcome(null);
+    setContactError(false);
+    setFormError(false);
+    if (!isQuoteContact(request.contact)) {
+      setContactError(true);
+      const field = form.elements.namedItem("contact");
+      if (field instanceof HTMLInputElement) field.focus();
+      return;
+    }
     const message = buildQuoteMessage(request);
     const next: Draft = {
       message,
@@ -89,36 +102,32 @@ export function QuoteForm() {
     setSaving(true);
     setCopied(false);
     setCopyFailed(false);
-    let saved = false;
+    let result: QuoteOutcome | "invalid" = "unconfirmed";
     try {
       const response = await fetch("/api/quotes", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...request, company: read("company") }),
       });
-      const body = (await response.json().catch(() => null)) as { ok?: boolean } | null;
-      saved = response.ok && body?.ok === true;
+      const body: unknown = await response.json().catch(() => null);
+      result = quoteOutcome(response.status, body);
     } catch {
-      saved = false;
+      // The request might have reached the server; don't claim a definite failure.
+    } finally {
+      setSaving(false);
+    }
+    if (result === "invalid") {
+      setFormError(true);
+      return;
     }
     setDraft(next);
-    setOutcome(saved ? "saved" : "fallback");
-    setSaving(false);
-    if (
-      !saved &&
-      canOpenSms({
-        userAgent: navigator.userAgent,
-        maxTouchPoints: navigator.maxTouchPoints,
-      })
-    ) {
-      window.location.href = next.sms;
-    }
+    setOutcome(result);
   }
 
   return (
     <form id="qform" noValidate onSubmit={onSubmit}>
       <fieldset>
-        <legend>What&apos;s the party?</legend>
+        <legend>What&apos;s the event?</legend>
         <div className="chips" data-name="party" data-single="">
           {PARTY_TYPES.map((option) => (
             <button
@@ -170,26 +179,41 @@ export function QuoteForm() {
         </label>
         <label>
           Phone or email
-          <input name="contact" autoComplete="email" />
+          <input
+            name="contact"
+            required
+            maxLength={200}
+            aria-invalid={contactError || undefined}
+            aria-describedby={contactError ? "quote-contact-error" : undefined}
+            onChange={() => setContactError(false)}
+          />
+          {contactError ? (
+            <span className="q-error" id="quote-contact-error" role="alert">{QUOTE_CONTACT_ERROR}</span>
+          ) : null}
         </label>
       </div>
       <label className="hp" aria-hidden="true">
         Company
         <input name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
       </label>
+      {formError ? (
+        <p className="q-error" role="alert">Please check your details, including the guest count and date, then try again.</p>
+      ) : null}
       <button className="send btn btn-primary" type="submit" disabled={saving}>
         {saving ? "Sending…" : "Send the request"}
       </button>
       {draft && outcome ? (
         <div className="q-done" role="status">
           <p>
-            {outcome === "saved"
-              ? "Danielle has this request. You can also text her the same note."
-              : `We couldn't file this from the site. Text Danielle at ${PHONE_DISPLAY}, or copy the note.`}
+            {outcome === "notified"
+              ? "Your request is saved, and an email notification was sent to PartyTenders."
+              : outcome === "saved"
+                ? "Your request is saved, but we couldn't confirm an email notification. You can also text PartyTenders."
+                : `We couldn't confirm that your request was saved. Text PartyTenders at ${PHONE_DISPLAY}, or copy the note.`}
           </p>
           <p className="q-message">{draft.message}</p>
           <div className="q-actions">
-            <a href={draft.sms}>Text Danielle</a>
+            <a href={draft.sms}>Text PartyTenders</a>
             <button
               className="ghost"
               type="button"
@@ -197,9 +221,9 @@ export function QuoteForm() {
             >
               {copied ? "Copied" : "Copy message"}
             </button>
-            <a className="ghost" href={draft.mailto}>
-              Email this request
-            </a>
+            {draft.mailto ? (
+              <a className="ghost" href={draft.mailto}>Email this request</a>
+            ) : null}
           </div>
           {copyFailed ? (
             <p>Select the message above and copy it by hand.</p>
@@ -207,7 +231,7 @@ export function QuoteForm() {
         </div>
       ) : null}
       <p className="q-note">
-        Or <a href={`sms:${PHONE_E164}`}>text Danielle directly</a>.
+        Or <a href={`sms:${PHONE_E164}`}>Text PartyTenders</a>.
       </p>
     </form>
   );

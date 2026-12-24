@@ -21,7 +21,7 @@ describe("parseQuoteInput", () => {
     assert.equal(parsed.value.company, "");
   });
 
-  it("accepts an empty request", () => {
+  it("rejects an empty request that cannot be followed up", () => {
     const parsed = parseQuoteInput({
       party: [],
       services: [],
@@ -31,7 +31,19 @@ describe("parseQuoteInput", () => {
       name: "",
       contact: "",
     });
-    assert.equal(parsed.ok, true);
+    assert.equal(parsed.ok, false);
+  });
+
+  it("accepts usable email and phone contacts", () => {
+    for (const contact of ["alex@example.com", "+1 (201) 555-0123", "201-555-0123"]) {
+      assert.equal(parseQuoteInput({ ...valid, contact }).ok, true);
+    }
+  });
+
+  it("rejects malformed contacts", () => {
+    for (const contact of [" ", "hello", "a@b", "12345", "1234567890123456", "1-800-ABC-DEFG"]) {
+      assert.equal(parseQuoteInput({ ...valid, contact }).ok, false);
+    }
   });
 
   it("rejects party types and services that are not on the form", () => {
