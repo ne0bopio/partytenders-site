@@ -503,7 +503,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   }
 }
 
-/* Tablet — eight columns, 2/6 and 6/2 */
+/* Tablet — eight columns, full width then 6/2 */
 
 @media (min-width: 768px) {
   .pt-service-rule {
@@ -537,14 +537,8 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
     justify-self: stretch;
   }
 
-  .pt-still-pour {
-    grid-column: 1 / span 2;
-    grid-row: 1;
-  }
-
   .pt-still-serve {
-    grid-column: 3 / span 6;
-    grid-row: 1;
+    grid-column: 1 / -1;
   }
 
   .pt-still-wait {
@@ -558,7 +552,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   }
 
   .pt-still-portrait .pt-still-frame,
-  .pt-still-landscape .pt-still-frame {
+  .pt-still-wait .pt-still-frame {
     aspect-ratio: auto;
     height: calc((75cqw - var(--pt-gap) / 4) * 9 / 16);
   }
@@ -570,7 +564,7 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
   }
 }
 
-/* Desktop — twelve columns, 3/9 and 9/3 */
+/* Desktop — twelve columns, full width then 9/3 */
 
 @media (min-width: 1024px) {
   .pt-service-rule {
@@ -597,16 +591,6 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
     grid-template-columns: repeat(12, minmax(0, 1fr));
     margin-top: 40px;
     row-gap: 48px;
-  }
-
-  .pt-still-pour {
-    grid-column: 1 / span 3;
-    grid-row: 1;
-  }
-
-  .pt-still-serve {
-    grid-column: 4 / span 9;
-    grid-row: 1;
   }
 
   .pt-still-wait {
