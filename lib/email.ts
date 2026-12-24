@@ -20,6 +20,7 @@ export function createQuoteMailer(): QuoteMailer {
           to: message.to,
           subject: message.subject,
           text: message.text,
+          ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         });
         if (error) {
           console.error("[quote] email failed", error.message);

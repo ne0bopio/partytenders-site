@@ -1,4 +1,4 @@
-import { buildQuoteMessage, type QuoteRequest } from "./quote";
+import { buildQuoteMessage, isQuoteEmail, type QuoteRequest } from "./quote";
 import { parseQuoteInput } from "./quote-schema";
 
 export type NewQuoteRow = {
@@ -25,6 +25,7 @@ export type QuoteStore = {
 export type QuoteMail = {
   to: string;
   from: string;
+  replyTo?: string;
   subject: string;
   text: string;
 };
@@ -102,6 +103,7 @@ export async function submitQuote(input: {
     const sent = await input.mailer.send({
       to: input.notifyTo,
       from: input.from,
+      ...(isQuoteEmail(request.contact) ? { replyTo: request.contact } : {}),
       subject: `PartyTenders quote${request.name ? ` from ${request.name}` : ""}`,
       text: `${row.message}\n\nRequest ${inserted.id}`,
     });
