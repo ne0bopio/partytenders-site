@@ -1350,31 +1350,31 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   #fusion .fusion-gallery-pagination { margin-top:0 }
 }
 
-/* Fusion sister brand — exact palette from its own approved hero design.
-   Scoped here so the burgundy PartyTenders identity remains unchanged. */
+/* Fusion sister brand — mirror the real-photo editorial sheet in its approved
+   standalone demo: cream canvas, indigo typography and CTA, cyan only as a highlight.
+   Scoped here so the PartyTenders burgundy identity remains unchanged. */
 #fusion {
   --fusion-night:#010103; --fusion-cream:#e7e1d2; --fusion-white:#e3e3ee;
   --fusion-ink:#0f0a76; --fusion-light:#33aaf1;
-  --bg:var(--fusion-ink); --surface:var(--fusion-night);
-  --ink:var(--fusion-white); --fg:var(--fusion-white); --white:var(--fusion-cream);
-  --accent:var(--fusion-light); --muted:var(--fusion-white);
-  --line:rgba(51,170,241,.34); --line-strong:rgba(227,227,238,.5);
-  border-block:1px solid var(--fusion-light);
+  --bg:var(--fusion-cream); --surface:var(--fusion-white);
+  --ink:var(--fusion-ink); --fg:var(--fusion-ink); --white:var(--fusion-cream);
+  --accent:var(--fusion-ink); --muted:var(--fusion-ink);
+  --line:rgba(15,10,118,.22); --line-strong:rgba(15,10,118,.52);
+  color-scheme:light;
 }
 #fusion::before { content:none }
-#fusion .fusion-h { color:var(--fusion-cream) }
-#fusion .by,#fusion .fusion-kicker { color:var(--fusion-light) }
-#fusion .fusion-stage { border-color:var(--fusion-light) }
-#fusion .fusion-gallery-pagination button.is-current span { background:var(--fusion-light) }
+#fusion .fusion-h,#fusion .by,#fusion .fusion-kicker { color:var(--fusion-ink) }
+#fusion .fusion-stage { border-color:var(--fusion-ink) }
+#fusion .fusion-gallery-pagination button.is-current span { background:var(--fusion-ink); height:3px }
 #fusion .fusion-gallery-controls button:hover,#fusion .fusion-gallery-controls button:focus-visible {
-  background:var(--fusion-light); color:var(--fusion-ink); border-color:var(--fusion-light)
+  background:var(--fusion-ink); color:var(--fusion-cream); border-color:var(--fusion-ink)
 }
 #fusion .links { align-items:center }
-#fusion .links a { color:var(--fusion-white); min-height:44px; border-bottom-color:var(--fusion-light); display:inline-flex; align-items:center }
+#fusion .links a { color:var(--fusion-ink); min-height:44px; border-bottom-color:var(--fusion-ink); display:inline-flex; align-items:center }
 #fusion .links a:first-child {
-  background:var(--fusion-light); color:var(--fusion-ink); padding:0 14px;
-  border:1px solid var(--fusion-light); text-decoration:none
+  background:var(--fusion-ink); color:var(--fusion-cream); padding:0 14px;
+  border:1px solid var(--fusion-ink); text-decoration:none
 }
 #fusion .links a:first-child:hover,#fusion .links a:first-child:focus-visible {
-  background:var(--fusion-cream); border-color:var(--fusion-cream)
+  background:var(--fusion-light); color:var(--fusion-ink); border-color:var(--fusion-ink)
 }
