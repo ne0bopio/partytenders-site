@@ -719,10 +719,17 @@ export function ServiceThreshold({ children }: { children: ReactNode }) {
 const heroCSS = `
 .pt-orbit{position:relative;isolation:isolate;display:grid;place-items:center;
  width:100%;height:var(--pt-height,100svh);min-height:360px;background:var(--surface);
- color:var(--ink);container-type:inline-size;--pt-safe:84px}
+ color:var(--ink);container-type:inline-size;--pt-safe:84px;overflow:clip}
+.pt-orbit::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:
+  radial-gradient(ellipse 60% 45% at 0% 100%,#b91c3a28,transparent 74%),
+  radial-gradient(ellipse 55% 40% at 100% 5%,#b91c3a24,transparent 78%),
+  radial-gradient(ellipse 48% 35% at 0% 98%,transparent 96%,#f4b8c421 98%,transparent 100%),
+  radial-gradient(ellipse 42% 29% at 100% 2%,transparent 96%,#f4b8c417 98%,transparent 100%);
+ mask-image:radial-gradient(ellipse at center,transparent 28%,#000 78%);opacity:.86}
 @media(max-width:699px){.pt-orbit{--pt-safe:76px}}
 .pt-orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pt-title{position:relative;top:calc(var(--pt-safe) / 2);text-align:center;pointer-events:none;width:min(54cqw,88svh)}
+.pt-title{position:relative;z-index:2;top:calc(var(--pt-safe) / 2);text-align:center;pointer-events:none;width:min(54cqw,88svh)}
 .pt-location{margin:0 0 8px;color:var(--accent);
  font:600 clamp(10px,.68cqw,11px)/1 Arial,sans-serif;letter-spacing:.28em;text-indent:.28em;
  text-transform:uppercase;white-space:nowrap}
@@ -739,7 +746,7 @@ const heroCSS = `
  background:#b91c3a;color:white;text-decoration:none;pointer-events:auto;transition:background .3s}
 .pt-title a span{display:grid;place-items:center;width:28px;height:28px;background:#fce8ec;color:#b91c3a}
 .pt-title a:hover,.pt-title a:focus-visible{background:var(--wine-hover)}
-.pt-caption{position:absolute;pointer-events:none;top:0;left:0;max-width:calc(100% - 16px);
+.pt-caption{position:absolute;z-index:3;pointer-events:none;top:0;left:0;max-width:calc(100% - 16px);
  background:var(--surface);color:var(--accent);padding:6px 14px;font:italic 19px Georgia,serif;
  border-bottom:1px solid currentColor;white-space:nowrap}
 @container (max-width:699px){
@@ -752,6 +759,8 @@ const heroCSS = `
  .pt-title a span{width:24px;height:24px}
 }
 @media(prefers-reduced-motion:no-preference){
+ .pt-orbit::after{animation:pt-ambient 1.5s .15s cubic-bezier(.16,1,.3,1) backwards}
+ @keyframes pt-ambient{from{opacity:0;transform:scale(.98)}}
  .pt-title h1 path{animation:pt-set 1.25s cubic-bezier(.16,1,.3,1) backwards}
  .pt-rule{animation:pt-rule .85s .48s cubic-bezier(.2,.8,.2,1) both}
  @keyframes pt-set{from{transform:translate(var(--dx),92px)}}

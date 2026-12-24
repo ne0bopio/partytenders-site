@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 export function PageMotion() {
   useEffect(() => {
-    const items = document.querySelectorAll<HTMLElement>("main .reveal");
+    const items = document.querySelectorAll<HTMLElement>("main .reveal, .foot .foot-reveal");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches || !("IntersectionObserver" in window)) return;
 

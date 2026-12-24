@@ -1,4 +1,4 @@
-import { Photo } from "@/components/photo";
+import { FusionCarousel } from "@/components/fusion-carousel";
 import { FUSION_URL } from "@/lib/site";
 
 const FUSION_INSTAGRAM = "https://instagram.com/fusionmixologycart";
@@ -31,15 +31,7 @@ export function FusionSection() {
           </a>
         </div>
       </div>
-      <figure className="fusion-photo reveal-mask reveal" style={{ ["--d" as string]: "0.1s" }}>
-        <Photo
-          src="/fotos/fusion-cart.jpg"
-          alt="The Fusion Mixology Cart set up outdoors"
-          objectPosition="30% 60%"
-          sizes="(min-width: 860px) 420px, 86vw"
-          loading="lazy"
-        />
-      </figure>
+      <FusionCarousel />
     </section>
   );
 }

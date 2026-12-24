@@ -653,6 +653,11 @@ main > section, .foot{ background:var(--bg); color:var(--fg); position:relative 
 .house-h{ margin:var(--s-2) auto 0; max-width:8.6em; font:var(--fdw) clamp(2.4rem,8vw,4.4rem)/.95 var(--fd); letter-spacing:var(--fdtrack); text-transform:uppercase }
 .house-role{ margin:var(--s-3) 0 0; font:italic var(--faw) 1.45rem/1.2 var(--fa); color:var(--accent) }
 .house-sub{ margin:var(--s-5) auto 0; max-width:var(--measure); font-size:1.06rem }
+.house-team { max-width:900px; margin:clamp(32px,5vw,64px) auto 0; }
+.house-team-frame { position:relative; aspect-ratio:1.48; overflow:hidden; border:1px solid var(--line-strong); background:var(--blush); }
+.house-team-frame img { object-fit:cover }
+.house-team figcaption { margin-top:12px; color:var(--accent); font:600 11px/1.4 var(--fb); letter-spacing:.16em; text-transform:uppercase; text-align:left }
+@media(max-width:600px){ .house-team-frame { aspect-ratio:1.36 } }
 .house-proof{ margin-top:var(--s-8) }
 .house-founder{
   margin-top:var(--s-8); padding-top:var(--s-6); border-top:1px solid var(--line);
@@ -891,26 +896,64 @@ body:has(.album-view[open]) { overflow:hidden }
 /* ---------- fusion ---------- */
 .fusion{
   padding:var(--section-y-m) var(--gutter-m);
-  display:grid; gap:var(--s-7); align-items:center;
+  display:grid; gap:clamp(32px,5vw,76px); align-items:center;
 }
-.fusion-copy{ text-align:center }
-.fusion-photo{
-  position:relative; margin:0 auto; width:min(86vw,420px); aspect-ratio:4/5;
-  overflow:hidden; background:var(--surface);
-  border:1px solid var(--line-strong);
-  transition:transform .5s var(--lux-ease), border-color .28s var(--lux-ease);
+.fusion-copy{ text-align:center; min-width:0 }
+.fusion-gallery{ min-width:0; width:min(100%,620px); margin:0 auto; color:var(--ink) }
+.fusion-gallery-top{
+  display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;
+  font:600 10px/1.35 var(--fb); letter-spacing:.19em; text-transform:uppercase; color:var(--accent)
 }
-.fusion-photo:hover{ transform:translateY(-6px); border-color:var(--wine) }
-.fusion-photo img{ object-fit:cover }
+.fusion-stage{
+  position:relative; aspect-ratio:1.12; overflow:hidden; isolation:isolate;
+  border:1px solid var(--line-strong); background:var(--surface)
+}
+.fusion-slide{ position:absolute; inset:0; opacity:0; visibility:hidden; pointer-events:none }
+.fusion-slide.is-current{ opacity:1; visibility:visible; z-index:1 }
+.fusion-slide img{ object-fit:cover }
+.fusion-gallery-meta{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0 0;
+}
+.fusion-gallery-caption{ display:grid; gap:4px; min-width:0; text-align:left }
+.fusion-gallery-number{ font:600 10px/1.2 var(--fb); letter-spacing:.15em; font-variant-numeric:tabular-nums; color:var(--accent) }
+.fusion-gallery-title{ font:italic 500 clamp(20px,3.5vw,30px)/1.1 var(--fa); color:var(--ink) }
+.fusion-gallery-controls{ display:flex; align-items:center; gap:5px; flex-shrink:0 }
+.fusion-gallery-controls button{
+  color:var(--accent); min-height:44px; border:1px solid var(--line-strong);
+  background:none; cursor:pointer; display:grid; place-items:center; padding:0;
+}
+.fusion-gallery-controls button:hover,.fusion-gallery-controls button:focus-visible{ border-color:var(--accent); color:var(--white) }
+.fusion-gallery-controls button:disabled{ opacity:.55; cursor:default }
+.fusion-arrow{ width:44px }
+.fusion-rotation{ min-width:68px; font:600 10px/1 var(--fb); letter-spacing:.11em; text-transform:uppercase }
+.fusion-gallery-pagination{ display:flex; gap:7px; margin-top:3px }
+.fusion-gallery-pagination button{
+  display:flex; flex:1; align-items:center; min-width:44px; min-height:44px; padding:0;
+  background:transparent; border:0; cursor:pointer
+}
+.fusion-gallery-pagination button span{ width:100%; height:2px; background:var(--line-strong) }
+.fusion-gallery-pagination button.is-current span{ background:var(--accent) }
+@media(prefers-reduced-motion:no-preference){
+  .fusion-slide{ transition:opacity .56s var(--lux-ease), visibility 0s linear .56s }
+  .fusion-slide.is-current{ transition-delay:0s }
+  .fusion-gallery-controls button{ transition:color .2s ease,border-color .2s ease }
+  .fusion-gallery-pagination button span{ transition:background .25s ease }
+}
 .fusion-h{ margin:8px 0 0; font:italic var(--faw) clamp(2.4rem,9vw,4rem)/1 var(--fa); color:var(--accent) }
 .fusion-kicker{
   margin:10px 0 0; font:600 12px/1 var(--fb); letter-spacing:.22em; text-transform:uppercase; color:var(--accent);
 }
 @media (min-width:860px){
-  .fusion{ grid-template-columns:minmax(0,1fr) minmax(0,420px); text-align:left }
+  .fusion{ grid-template-columns:minmax(0,430px) minmax(0,620px); justify-content:center; text-align:left }
   .fusion-copy{ text-align:left }
   .fusion .ltext{ margin-left:0 }
   .fusion .links{ justify-content:flex-start }
+}
+@media (max-width:370px){
+  .fusion-gallery-controls{gap:3px}
+  .fusion-rotation{min-width:58px}
+  .fusion-gallery-caption{gap:3px}
+  .fusion-gallery-meta{gap:8px}
 }
 
 /* ---------- quote ---------- */
@@ -991,11 +1034,16 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 }
 
 .foot {
-  background:radial-gradient(ellipse at 50% 120%,#90152f 0%,#430f20 48%,#160f14 86%);
+  background:
+    radial-gradient(ellipse 85% 90% at 50% 112%,#9d1937 0%,#571328 38%,transparent 85%),
+    radial-gradient(ellipse 38% 48% at 98% 12%,#58182a68,transparent 80%),
+    radial-gradient(ellipse 42% 50% at 0% 30%,#3a11228f,transparent 82%),
+    #130e14;
   padding:clamp(52px,7vw,102px) var(--gutter-m) 24px;
   border-top:1px solid var(--line);
 }
-.foot::after { top:3% }
+.foot::after { top:5%; left:58%; opacity:.82 }
+.foot::before { right:63%; top:-6%; opacity:.72 }
 #offer::after { top:5% }
 .foot-inner { max-width:var(--container); margin:auto }
 .foot a { color:inherit; text-decoration:none; display:inline-flex; align-items:center; min-height:44px }
@@ -1006,6 +1054,25 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
 .last-call em { font:italic 500 1.13em/1 var(--fa); color:var(--accent); white-space:nowrap }
 .foot .foot-invite { gap:20px; border-block:1px solid var(--accent); font:700 11px/1.4 var(--fb); text-transform:uppercase; letter-spacing:.17em; padding:12px 5px }
 .foot-invite span { font-size:20px }
+@media(prefers-reduced-motion:no-preference){
+  .foot .foot-reveal{
+    transition:opacity .55s ease-out,transform .68s cubic-bezier(.18,.78,.26,1);
+  }
+  .foot .foot-reveal.is-waiting{ opacity:0; transform:translate3d(0,24px,0); transition:none }
+  .foot .foot-art.is-waiting{ transform:translate3d(0,10px,0); }
+  .foot-art path,.foot-art ellipse{
+    stroke-dasharray:1; stroke-dashoffset:0;
+    transition:stroke-dashoffset 1s cubic-bezier(.18,.78,.26,1);
+  }
+  .foot-art.is-waiting path,.foot-art.is-waiting ellipse{ stroke-dashoffset:1; transition:none }
+  .foot .last-call h2{ transition-delay:.075s }
+  .foot .foot-invite{ transition-delay:.13s }
+  .foot-invite span{ transition:transform .28s var(--lux-ease) }
+  .foot-invite:focus-visible span{ transform:translate(3px,-3px) }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .foot-invite:hover span{ transform:translate(3px,-3px) }
+}
 .foot-grid,.foot-end { display:flex; align-items:baseline; justify-content:space-between; gap:16px }
 .foot-grid { margin:clamp(52px,7vw,96px) auto 44px; border-top:1px solid #f4b8c450; padding-top:32px }
 .foot-grid h3 { margin:0; font:700 11px/1.5 var(--fb); letter-spacing:.18em; color:var(--accent); text-transform:uppercase }
@@ -1034,7 +1101,7 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   .house, .proof, .fusion, .quote, .offer{ padding:104px 32px }
 }
 @media (min-width:860px){
-  .fusion{ grid-template-columns:auto minmax(0,460px); justify-content:center; align-items:center; text-align:left; justify-items:start }
+  .fusion{ grid-template-columns:minmax(0,430px) minmax(0,620px); justify-content:center; align-items:center; text-align:left; justify-items:start }
   .fusion .links{ justify-content:flex-start }
 
 }
@@ -1126,7 +1193,7 @@ legend{ padding:0; margin-bottom:10px; font:italic var(--faw) 1.55rem/1.1 var(--
   }
   .offer-pillar:hover, .offer-pillar:focus-visible,
   .chips button:hover, .chips button:focus-visible,
-  .fusion-photo:hover{ transform:none }
+  .fusion-gallery{ transform:none }
   .hero-orbit-label{ transition:none }
 }
 
