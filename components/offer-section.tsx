@@ -33,8 +33,8 @@ const PILLARS = [
     id: "bartenders",
     title: "Bartenders",
     icon: "coupe",
-    description: "From the first pour to last call, our bartenders mix cocktails and mocktails for your guests.",
-    stills: ["pour", "serve"],
+    description: "Our bartenders mix cocktails and mocktails for your guests throughout the event.",
+    stills: ["serve"],
   },
   {
     id: "wait",
@@ -47,22 +47,13 @@ const PILLARS = [
 
 const STILLS = [
   {
-    id: "pour",
-    src: "/fotos/service-bartender-pour.webp",
-    alt: "A PartyTenders bartender in a black suit pouring a cocktail at a white floral bar",
-    caption: "Signature pour",
-    shape: "portrait",
-    objectPosition: "50% 18%",
-    sizes: PORTRAIT_SIZES,
-  },
-  {
     id: "serve",
     src: "/fotos/service-cocktail-serve.webp",
     alt: "A bartender in a burgundy shirt handing a garnished cocktail to a smiling guest",
     caption: "Guest service",
     shape: "landscape",
     objectPosition: "50% 20%",
-    sizes: LANDSCAPE_SIZES,
+    sizes: "(min-width: 1296px) 1200px, 100vw",
   },
   {
     id: "wait",
