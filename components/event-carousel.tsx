@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MathUtils, Object3D } from "three";
 import { Photo } from "@/components/photo";
 
@@ -83,7 +83,7 @@ export function EventCarousel() {
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".print"));
     const poses = cards.map(() => new Object3D());
     let goal = 0, cursor = 0, frame = 0, last = 0;
-    let width = 0, size = 0, drag: { id: number; x: number; offset: number } | null = null;
+    let width = 0, size = 0, drag: { id: number; x: number; y: number; offset: number; axis: "pending" | "horizontal" | "vertical" } | null = null;
 
     // Three.js computes each print's world matrix. CSS applies perspective to
     // the original photos, keeping them sharp without a second WebGL context.
@@ -114,7 +114,12 @@ export function EventCarousel() {
     function step(delta: number) {
       goal += delta;
       setIndex(wrap(goal));
-      if (!frame) {
+      if (reduced.matches) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        cursor = goal;
+        draw();
+      } else if (!frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
@@ -130,25 +135,31 @@ export function EventCarousel() {
     function start(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0) return;
       root.setPointerCapture(e.pointerId);
-      drag = { id: e.pointerId, x: e.clientX, offset: 0 };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, offset: 0, axis: "pending" };
       cancelAnimationFrame(frame);
       frame = 0;
     }
     function pan(e: PointerEvent) {
       if (!drag || drag.id !== e.pointerId) return;
       drag.offset = e.clientX - drag.x;
-      if (!reduced.matches && Math.abs(drag.offset) > 4) {
+      if (drag.axis === "pending") {
+        const dx = Math.abs(drag.offset), dy = Math.abs(e.clientY - drag.y);
+        if (Math.max(dx, dy) >= 8) drag.axis = dx > dy ? "horizontal" : "vertical";
+      }
+      if (!reduced.matches && drag.axis === "horizontal") {
         cursor = goal - MathUtils.clamp(drag.offset / Math.max(1, size * .75), -1, 1);
         draw();
       }
     }
     function end(e: PointerEvent) {
       if (!drag || drag.id !== e.pointerId) return;
-      const dx = drag.offset;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      const axis = drag.axis;
       drag = null;
-      if (e.type === "pointercancel") return step(0);
+      if (e.type === "pointercancel" || e.type === "lostpointercapture" || axis === "vertical" || Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) return step(0);
       if (Math.abs(dx) > Math.min(50, size * .15)) return step(-Math.sign(dx));
-      if (Math.abs(dx) > 6) return step(0);
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) return step(0);
       const x = e.clientX - root.getBoundingClientRect().left - width / 2;
       if (Math.abs(x) > size / 2) return step(Math.sign(x));
       step(0);
@@ -158,6 +169,7 @@ export function EventCarousel() {
     root.addEventListener("pointermove", pan);
     root.addEventListener("pointerup", end);
     root.addEventListener("pointercancel", end);
+    root.addEventListener("lostpointercapture", end);
     return () => {
       resize.disconnect();
       cancelAnimationFrame(frame);
@@ -165,6 +177,7 @@ export function EventCarousel() {
       root.removeEventListener("pointermove", pan);
       root.removeEventListener("pointerup", end);
       root.removeEventListener("pointercancel", end);
+      root.removeEventListener("lostpointercapture", end);
     };
   }, []);
 
@@ -189,7 +202,7 @@ export function EventCarousel() {
           </div>
         ))}
       </div>
-      <div className="album-bar">
+      <div className="album-bar album-progress" style={{ "--album-progress": (index + 1) / count } as CSSProperties}>
         <span className="album-count">{number(index + 1)} / {number(count)}</span>
         <button className="album-title" onClick={() => modal.current?.showModal()} aria-label={"Enlarge photo: " + current.alt}>
           {titles[index]} <span aria-hidden="true">↗</span>

@@ -120,6 +120,13 @@ describe("submitQuote", () => {
     assert.equal(rows.length, 0);
   });
 
+  it("rejects a missing contact before touching the store or mailer", async () => {
+    const { result, rows, sent } = await post({ ...valid, contact: "" });
+    assert.deepEqual(result, { ok: false, reason: "invalid" });
+    assert.equal(rows.length, 0);
+    assert.equal(sent.length, 0);
+  });
+
   it("reports a save failure and does not send mail", async () => {
     const sent: string[] = [];
     const result = await submitQuote({

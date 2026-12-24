@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BRAND_LOGO_ON_DARK } from "@/lib/brand";
 import {
   FACEBOOK_URL,
@@ -22,7 +23,7 @@ export function SiteFooter() {
             <circle cx="58" cy="27" r="2" /><circle cx="66" cy="14" r="3" />
           </svg>
           <h2>Your party, <em>we tend.</em></h2>
-          <a className="foot-invite" href="/#book">Request a quote <span aria-hidden="true">↗</span></a>
+          <Link className="foot-invite" href="/#book">Request a quote <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="foot-grid">
           <div><h3>Serving</h3><p>New Jersey · New York · South Florida</p></div>

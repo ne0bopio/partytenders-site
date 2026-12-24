@@ -13,7 +13,10 @@ function clientIp(request: Request) {
 }
 
 function httpResult(result: SubmitQuoteResult) {
-  if (result.ok) return { status: 200, body: { ok: true as const } };
+  if (result.ok) return {
+    status: 200,
+    body: { ok: true as const, stored: result.stored, notified: result.notified },
+  };
   const status =
     result.reason === "invalid"
       ? 400
@@ -38,8 +41,8 @@ export async function POST(request: Request) {
     raw,
     ip: clientIp(request),
     configured: store !== null,
-    notifyTo: process.env.QUOTE_NOTIFY_EMAIL ?? "",
-    from: process.env.QUOTE_FROM_EMAIL ?? "",
+    notifyTo: process.env.QUOTE_NOTIFY_EMAIL?.trim() ?? "",
+    from: process.env.QUOTE_FROM_EMAIL?.trim() ?? "",
     allow: rateLimitQuote,
     store: store ?? {
       async insert() {

@@ -37,6 +37,7 @@ export function FusionSection() {
           alt="The Fusion Mixology Cart set up outdoors"
           objectPosition="30% 60%"
           sizes="(min-width: 860px) 420px, 86vw"
+          loading="lazy"
         />
       </figure>
     </section>
