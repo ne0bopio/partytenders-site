@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Photo } from "@/components/photo";
-import { FUSION_ROTATION_MS, shouldRotateFusion, wrapFusionSlide } from "@/lib/fusion-carousel";
+import { FUSION_VISIBLE_THRESHOLD, isFusionStageVisible, shouldRotateFusion, startFusionRotation, wrapFusionSlide } from "@/lib/fusion-carousel";
 
 const PHOTOS = [
   {
@@ -55,34 +55,50 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
 }
 
 export function FusionCarousel() {
-  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [enabled, setEnabled] = useState(true);
   const [inView, setInView] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const reducedMotion = useSyncExternalStore(subscribeMotion, readMotion, serverMotion);
   const documentVisible = useSyncExternalStore(subscribeVisibility, readVisibility, serverVisibility);
-  const playing = shouldRotateFusion({enabled, inView, documentVisible, reducedMotion, hovered, focused});
+  const playing = shouldRotateFusion({enabled, inView, documentVisible, reducedMotion});
 
   useEffect(() => {
-    const element = root.current;
-    if (!element || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting && entry.intersectionRatio >= .35);
-    }, { threshold: [.35] });
-    observer.observe(element);
-    return () => observer.disconnect();
+    const element = stage.current;
+    if (!element) return;
+
+    if (typeof window.IntersectionObserver === "function") {
+      const observer = new IntersectionObserver(([entry]) => {
+        setInView(isFusionStageVisible(entry.isIntersecting, entry.intersectionRatio));
+      }, { threshold: [0, FUSION_VISIBLE_THRESHOLD] });
+      observer.observe(element);
+      return () => observer.disconnect();
+    }
+
+    // Older embedded browsers: use viewport overlap instead of disabling autoplay forever.
+    function measure() {
+      const rect = element!.getBoundingClientRect();
+      const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+      const height = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      const area = rect.width * rect.height;
+      setInView(isFusionStageVisible(area > 0 && width * height > 0, area > 0 ? width * height / area : 0));
+    }
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
   }, []);
 
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setTimeout(() => {
+    return startFusionRotation(() => {
       setIndex((current) => wrapFusionSlide(current + 1, count));
-    }, FUSION_ROTATION_MS);
-    return () => window.clearTimeout(timer);
-  }, [playing, index]);
+    });
+  }, [playing]);
 
   function goTo(next: number) {
     const target = wrapFusionSlide(next, count);
@@ -95,15 +111,13 @@ export function FusionCarousel() {
   return (
     <div
       className="fusion-gallery reveal"
-      ref={root}
       role="region"
       aria-roledescription="carousel"
       aria-label="Fusion Mixology Cart photos"
-      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
-      onPointerLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      onFocusCapture={(event) => {
+        // Keyboard navigation pauses autoplay until the visitor presses Play.
+        // Passive hover and tap-induced focus (notably Safari) do not suspend it.
+        if (event.target.matches(":focus-visible")) setEnabled(false);
       }}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -115,7 +129,7 @@ export function FusionCarousel() {
       <div className="fusion-gallery-top" aria-hidden="true">
         <span>From the cart</span><span>Fusion / 0{count}</span>
       </div>
-      <div className="fusion-stage">
+      <div className="fusion-stage" ref={stage}>
         {PHOTOS.map((photo, slide) => (
           <div
             className={`fusion-slide${slide === index ? " is-current" : ""}`}
