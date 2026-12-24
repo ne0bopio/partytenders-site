@@ -24,19 +24,6 @@ export function House() {
         in New Jersey, New York, and South Florida.
       </p>
 
-      <figure className="house-team reveal">
-        <div className="house-team-frame">
-          <Photo
-            src="/fotos/partytenders-team-outdoors.webp"
-            alt="The PartyTenders team standing together in black event-staff attire at an outdoor venue"
-            objectPosition="50% 38%"
-            sizes="(min-width: 1100px) 900px, 90vw"
-            loading="lazy"
-          />
-        </div>
-        <figcaption>Meet the team behind the party</figcaption>
-      </figure>
-
       <div className="house-proof" id="proof">
         <div className="reveal" style={{ ["--d" as string]: "0.16s" }}>
           <Laurels />

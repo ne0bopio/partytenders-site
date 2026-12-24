@@ -17,17 +17,14 @@ export function FusionSection() {
           NJ · NY · FL
         </p>
         <p className="ltext reveal" style={{ ["--d" as string]: "0.14s" }}>
-          Start brunch with coffee and waffles, welcome guests with cocktails
-          or mocktails, or finish the evening with mini cheesecake jars.
-          Our mobile cart brings your choice of drinks and treats to outdoor
-          and seasonal events.
+          A mobile cart for cocktails, mocktails, coffee, waffles and sweet treats.
         </p>
         <div className="links">
           <a href={FUSION_URL} target="_blank" rel="noopener noreferrer">
-            Visit Fusion Mixology Cart
+            Explore the cart
           </a>
           <a href={FUSION_INSTAGRAM} target="_blank" rel="noopener noreferrer">
-            @fusionmixologycart
+            Instagram ↗
           </a>
         </div>
       </div>
