@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type PointerEvent, type TransitionEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MathUtils, Object3D } from "three";
 import { Photo } from "@/components/photo";
 
 const PHOTOS = [
@@ -64,142 +65,143 @@ function Arrow({ dir }: { dir: "prev" | "next" }) {
   );
 }
 
+const titles = ["Under the flowers", "Champagne service", "Behind the bar", "On the patio", "By candlelight", "Garden party"];
+const count = PHOTOS.length;
+const wrap = (n: number) => ((n % count) + count) % count;
+const number = (n: number) => String(n).padStart(2, "0");
+
 export function EventCarousel() {
-  const count = PHOTOS.length;
-  const slides = [PHOTOS[count - 1], ...PHOTOS, PHOTOS[0]];
-  const [index, setIndex] = useState(1);
-  const [motion, setMotion] = useState(true);
-  const start = useRef<{ x: number; y: number; id: number } | null>(null);
-  const real = index === 0 ? count - 1 : index === count + 1 ? 0 : index - 1;
+  const stage = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+  const move = useRef<(delta: number) => void>(() => {});
+  const current = PHOTOS[index];
 
-  function go(delta: number) {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setMotion(!reduce);
-    setIndex((current) => {
-      if (current === 0 || current === count + 1) return current;
-      let next = current + delta;
-      if (reduce) {
-        if (next < 1) next = count;
-        if (next > count) next = 1;
-      } else {
-        next = Math.min(count + 1, Math.max(0, next));
+  useEffect(() => {
+    const root = stage.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(".print"));
+    const poses = cards.map(() => new Object3D());
+    let goal = 0, cursor = 0, frame = 0, last = 0;
+    let width = 0, size = 0, drag: { id: number; x: number; offset: number } | null = null;
+
+    // Three.js computes each print's world matrix. CSS applies perspective to
+    // the original photos, keeping them sharp without a second WebGL context.
+    function draw() {
+      cards.forEach((card, i) => {
+        const offset = wrap(i - cursor + count / 2) - count / 2;
+        const distance = Math.abs(offset);
+        card.hidden = distance >= 1.98;
+        if (card.hidden) return;
+        const turn = Math.min(1, distance) * Math.sign(offset);
+        const pose = poses[i];
+        pose.position.set(offset * size * .91, Math.abs(turn) * size * .017, -distance * width * .37);
+        pose.rotation.set(0, -turn * .57, turn * .028);
+        pose.updateMatrix();
+        card.style.transform = "matrix3d(" + pose.matrix.elements.join(",") + ")";
+        card.style.zIndex = String(Math.round(100 - distance * 40));
+        card.style.opacity = String(Math.max(0, 1 - distance * .46));
+      });
+    }
+    function tick(now: number) {
+      const dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      cursor = reduced.matches ? goal : MathUtils.damp(cursor, goal, 10, dt);
+      if (Math.abs(cursor - goal) < .001) cursor = goal;
+      draw();
+      frame = cursor === goal ? 0 : requestAnimationFrame(tick);
+    }
+    function step(delta: number) {
+      goal += delta;
+      setIndex(wrap(goal));
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
       }
-      return next;
+    }
+    move.current = step;
+    const resize = new ResizeObserver(() => {
+      width = root.clientWidth;
+      size = cards.find(card => !card.hidden)?.offsetWidth || width * .5;
+      root.style.perspective = width * 1.45 + "px";
+      draw();
     });
-  }
+    resize.observe(root);
+    function start(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0) return;
+      root.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, offset: 0 };
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function pan(e: PointerEvent) {
+      if (!drag || drag.id !== e.pointerId) return;
+      drag.offset = e.clientX - drag.x;
+      if (!reduced.matches && Math.abs(drag.offset) > 4) {
+        cursor = goal - MathUtils.clamp(drag.offset / Math.max(1, size * .75), -1, 1);
+        draw();
+      }
+    }
+    function end(e: PointerEvent) {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = drag.offset;
+      drag = null;
+      if (e.type === "pointercancel") return step(0);
+      if (Math.abs(dx) > Math.min(50, size * .15)) return step(-Math.sign(dx));
+      if (Math.abs(dx) > 6) return step(0);
+      const x = e.clientX - root.getBoundingClientRect().left - width / 2;
+      if (Math.abs(x) > size / 2) return step(Math.sign(x));
+      step(0);
+      modal.current?.showModal();
+    }
+    root.addEventListener("pointerdown", start);
+    root.addEventListener("pointermove", pan);
+    root.addEventListener("pointerup", end);
+    root.addEventListener("pointercancel", end);
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      root.removeEventListener("pointerdown", start);
+      root.removeEventListener("pointermove", pan);
+      root.removeEventListener("pointerup", end);
+      root.removeEventListener("pointercancel", end);
+    };
+  }, []);
 
-  function onTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
-    if (event.propertyName !== "transform" || event.target !== event.currentTarget) return;
-    if (index !== 0 && index !== count + 1) return;
-    setMotion(false);
-    setIndex(index === 0 ? count : 1);
-    requestAnimationFrame(() => setMotion(true));
-  }
-
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
-  }
-
-  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    const origin = start.current;
-    start.current = null;
-    if (!origin || origin.id !== event.pointerId) return;
-    const dx = event.clientX - origin.x;
-    const dy = event.clientY - origin.y;
-    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
-    go(dx < 0 ? 1 : -1);
-  }
-
+  const arrows = (
+    <div className="events-arrows">
+      <button aria-label="Previous photo" onClick={() => move.current(-1)}><Arrow dir="prev" /></button>
+      <button aria-label="Next photo" onClick={() => move.current(1)}><Arrow dir="next" /></button>
+    </div>
+  );
   return (
-    <div
-      className="events-carousel"
-      role="group"
-      aria-roledescription="carousel"
-      aria-label="PartyTenders event photographs"
-    >
-      <div
-        className="events-frame"
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          start.current = null;
-        }}
-      >
-        <div className="events-window">
-          <div
-            className="events-track"
-            style={{
-              transform: `translateX(-${index * 100}%)`,
-              transition: motion ? undefined : "none",
-            }}
-            onTransitionEnd={onTransitionEnd}
-          >
-            {slides.map((photo, slide) => (
-              <figure
-                key={`${photo.src}-${slide}`}
-                className="events-slide"
-                aria-hidden={slide !== index}
-              >
-                <Photo
-                  src={photo.src}
-                  alt={photo.alt}
-                  objectPosition={photo.objectPosition}
-                  sizes="(min-width: 856px) 792px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)"
-                  loading="lazy"
-                  sources={
-                    "sources" in photo
-                      ? photo.sources
-                      : undefined
-                  }
-                />
-              </figure>
-            ))}
+    <div className="album" role="region" aria-roledescription="carousel" aria-label="Event photos"
+      onKeyDown={e => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          move.current(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}>
+      <div className="print-stage" ref={stage} aria-hidden="true">
+        {PHOTOS.map((photo, i) => (
+          <div className="print" key={photo.src} hidden={i > 1 && i !== count - 1}>
+            <Photo {...photo} loading="lazy" sizes="(min-width: 768px) 52vw, 74vw" />
           </div>
-        </div>
+        ))}
       </div>
-
-      <div className="events-controls">
-        <p className="events-count" aria-hidden="true">
-          <span className="events-count-current">
-            {String(real + 1).padStart(2, "0")}
-          </span>
-
-          <span className="events-count-divider">
-            /
-          </span>
-
-          <span>
-            {String(count).padStart(2, "0")}
-          </span>
-        </p>
-
-        <div className="events-arrows">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous photo"
-          >
-            <Arrow dir="prev" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next photo"
-          >
-            <Arrow dir="next" />
-          </button>
-        </div>
+      <div className="album-bar">
+        <span className="album-count">{number(index + 1)} / {number(count)}</span>
+        <button className="album-title" onClick={() => modal.current?.showModal()} aria-label={"Enlarge photo: " + current.alt}>
+          {titles[index]} <span aria-hidden="true">↗</span>
+        </button>
+        {arrows}
       </div>
-
-      <p
-        className="sr"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        Photo {real + 1} of {count}. {PHOTOS[real].alt}
-      </p>
+      <span className="album-live" aria-live="polite" aria-atomic="true">{index + 1} of {count}. {current.alt}</span>
+      <dialog className="album-view" ref={modal} aria-label="Full event photo">
+        <button className="album-close" aria-label="Close photo" onClick={() => modal.current?.close()}>×</button>
+        <div className="album-full"><Photo {...current} objectPosition="center" sizes="100vw" loading="lazy" /></div>
+        <div className="album-bar"><span aria-live="polite">{titles[index]}</span>{arrows}</div>
+      </dialog>
     </div>
   );
 }
