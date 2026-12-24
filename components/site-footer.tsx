@@ -33,7 +33,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <Image className="foot-mark" src={BRAND_LOGO_ON_DARK} alt="PartyTenders" width={950} height={128} unoptimized />
-        <div className="foot-end"><small>© {new Date().getFullYear()} PartyTenders LLC</small><a href="#top">Back to top ↑</a></div>
+        <div className="foot-end"><small>© 2026 PartyTenders LLC</small><a href="#top">Back to top ↑</a></div>
       </div>
     </footer>
   );
